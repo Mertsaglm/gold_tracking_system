@@ -27500,7 +27500,7 @@ INSERT OR IGNORE INTO reports(date, path, created_utc) VALUES('2026-11-25', '/ho
 INSERT OR IGNORE INTO reports(date, path, created_utc) VALUES('2026-11-26', '/home/runner/work/gold_tracking_system/gold_tracking_system/reports/rapor_2026-11-26.md', '2026-11-27T00:00:46.054842+00:00');
 INSERT OR IGNORE INTO reports(date, path, created_utc) VALUES('2026-11-27', '/home/runner/work/gold_tracking_system/gold_tracking_system/reports/rapor_2026-11-27.md', '2026-11-27T23:43:02.750687+00:00');
 INSERT OR IGNORE INTO reports(date, path, created_utc) VALUES('2026-11-28', '/home/runner/work/gold_tracking_system/gold_tracking_system/reports/rapor_2026-11-28.md', '2026-11-28T22:15:05.491682+00:00');
-INSERT OR IGNORE INTO reports(date, path, created_utc) VALUES('2026-11-29', '/home/runner/work/gold_tracking_system/gold_tracking_system/reports/rapor_2026-11-29.md', '2026-11-29T21:20:48.819450+00:00');
+INSERT OR IGNORE INTO reports(date, path, created_utc) VALUES('2026-11-29', '/home/runner/work/gold_tracking_system/gold_tracking_system/reports/rapor_2026-11-29.md', '2026-11-29T22:16:39.858929+00:00');
 
 -- history_daily: 2649 satır
 INSERT OR IGNORE INTO history_daily(date, ons_usd, usdtry, gram_teorik, ons_source) VALUES('2016-01-04', 1075.0999755859375, 2.9233, 101.04464458553299, 'GC=F');

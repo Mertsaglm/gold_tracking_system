@@ -27582,7 +27582,7 @@ INSERT OR IGNORE INTO reports(date, path, created_utc) VALUES('2026-11-30', '/ho
 INSERT OR IGNORE INTO reports(date, path, created_utc) VALUES('2026-12-01', '/home/runner/work/gold_tracking_system/gold_tracking_system/reports/rapor_2026-12-01.md', '2026-12-02T13:15:37.692141+00:00');
 INSERT OR IGNORE INTO reports(date, path, created_utc) VALUES('2026-12-02', '/home/runner/work/gold_tracking_system/gold_tracking_system/reports/rapor_2026-12-02.md', '2026-12-02T17:47:13.420923+00:00');
 
--- history_daily: 2651 satır
+-- history_daily: 2652 satır
 INSERT OR IGNORE INTO history_daily(date, ons_usd, usdtry, gram_teorik, ons_source) VALUES('2016-01-04', 1075.0999755859375, 2.9233, 101.04464458553299, 'GC=F');
 INSERT OR IGNORE INTO history_daily(date, ons_usd, usdtry, gram_teorik, ons_source) VALUES('2016-01-05', 1078.4000244140625, 2.9475, 102.19385094467796, 'GC=F');
 INSERT OR IGNORE INTO history_daily(date, ons_usd, usdtry, gram_teorik, ons_source) VALUES('2016-01-06', 1091.9000244140625, 2.9803, 104.62462649067037, 'GC=F');
@@ -30234,6 +30234,7 @@ INSERT OR IGNORE INTO history_daily(date, ons_usd, usdtry, gram_teorik, ons_sour
 INSERT OR IGNORE INTO history_daily(date, ons_usd, usdtry, gram_teorik, ons_source) VALUES('2026-11-27', 3639.60009765625, 50.6777, 5930.094666104792, 'GC=F');
 INSERT OR IGNORE INTO history_daily(date, ons_usd, usdtry, gram_teorik, ons_source) VALUES('2026-11-30', 3665.800048828125, 50.6955, 5974.880800958118, 'GC=F');
 INSERT OR IGNORE INTO history_daily(date, ons_usd, usdtry, gram_teorik, ons_source) VALUES('2026-12-01', 3627.699951171875, 50.8109, 5926.240999816427, 'GC=F');
+INSERT OR IGNORE INTO history_daily(date, ons_usd, usdtry, gram_teorik, ons_source) VALUES('2026-12-02', 3679.5, 50.838, 6014.0678870987185, 'GC=F');
 
 -- gld_tonnage: 140 satır
 INSERT OR IGNORE INTO gld_tonnage(date, tonnes) VALUES('2026-07-07', 981.1081828606455);

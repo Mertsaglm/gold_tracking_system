@@ -12,6 +12,7 @@ permissions:
 concurrency:
   group: repo-commit
   cancel-in-progress: false
+  queue: max
 
 jobs:
   measure:
@@ -20,6 +21,20 @@ jobs:
     timeout-minutes: 6
     steps:
       - uses: actions/checkout@v5
+        with:
+          ref: main
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /advisor/
+            /src/
+            /ops/push_retry.sh
+            /scripts/session_health.py
+            /*.yaml
+            /requirements-runtime.txt
+            /data/altin.sql
+            /data/advisor/events.jsonl
+            /data/advisor/accounts/*/events.jsonl
+            /data/advisor/session_health.*
       - uses: actions/setup-python@v6
         with:
           python-version: '3.12'

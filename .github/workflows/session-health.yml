@@ -8,6 +8,7 @@ on:
 
 permissions:
   contents: write
+  actions: read
 
 concurrency:
   group: repo-commit
@@ -39,9 +40,11 @@ jobs:
         with:
           python-version: '3.12'
           cache: pip
-      - run: |
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
           pip install --quiet -r requirements-runtime.txt
-          python -m scripts.session_health --publish
+          python -m scripts.session_health --publish --github-queue
       - name: Raporu kaydet
         run: |
           git config user.name 'birikim-advisor'

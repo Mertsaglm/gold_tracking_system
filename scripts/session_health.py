@@ -2,6 +2,10 @@
 from __future__ import annotations
 
 import argparse
+import json
+import os
+from statistics import median
+import subprocess
 from collections import Counter, defaultdict
 from datetime import date, datetime, time, timedelta
 from pathlib import Path
@@ -130,6 +134,41 @@ def measure(root, end, *, dump=None, ledger_path=None):
             'legacy_complete': sum(row['legacy_complete'] for row in runs)}
 
 
+def github_queue(repo, run_id, attempt, api):
+    """GitHub run creation to first runner job start, excluding retries."""
+    prefix = f'repos/{repo}/actions'
+
+    def seconds(run):
+        if run['run_attempt'] != 1:
+            return None
+        jobs = api(f"{prefix}/runs/{run['id']}/attempts/1/jobs")['jobs']
+        starts = [job['started_at'] for job in jobs if job['started_at'] and job['conclusion'] != 'skipped']
+        if not starts:
+            return None
+        delta = datetime.fromisoformat(min(starts)) - datetime.fromisoformat(run['created_at'])
+        return int(delta.total_seconds()) if delta >= timedelta(0) else None
+
+    run = api(f'{prefix}/runs/{run_id}')
+    health = seconds(run) if run['run_attempt'] == attempt else None
+    portfolio = api(f'{prefix}/workflows/portfolio.yml/runs?branch=main&status=completed&per_page=8')
+    samples = [value for item in portfolio['workflow_runs'] if (value := seconds(item)) is not None]
+    return {'health_seconds': health, 'portfolio_samples': len(samples),
+            'portfolio_median_seconds': median(samples) if samples else None,
+            'portfolio_max_seconds': max(samples) if samples else None}
+
+
+def queue_from_actions():
+    def api(endpoint):
+        result = subprocess.run(['gh', 'api', endpoint], check=True, capture_output=True, timeout=10)
+        return json.loads(result.stdout)
+
+    try:
+        return github_queue(os.environ['GITHUB_REPOSITORY'], os.environ['GITHUB_RUN_ID'],
+                            int(os.environ['GITHUB_RUN_ATTEMPT']), api)
+    except (OSError, ValueError, KeyError, TypeError, subprocess.SubprocessError):
+        return {'unavailable': True}
+
+
 def report(value):
     rows = value['sessions']
     period = value['receipt_period']
@@ -147,6 +186,20 @@ def report(value):
         complete = ('evet' if row['complete'] else 'hayır') if row['receipt_supported'] else 'mekanizma öncesi'
         lines.append(f"| {row['day']} | {row['source_day']} | {sql} | {row['receipt']} | {complete} | "
                      f"{row['runs']} | {row['spread_runs']} | {row['data_runs']} |")
+    if 'queue' in value:
+        queue = value['queue']
+        lines += ['', '## GitHub Actions başlama beklemesi', '',
+                  'İlk denemede koşunun oluşturulmasından runner işinin başlamasına kadar geçen süre. '
+                  'Ortak kuyruk beklemesi ile runner tahsisini birlikte içerir.']
+        if queue.get('unavailable'):
+            lines.append('Kuyruk ölçümü GitHub API üzerinden alınamadı.')
+        else:
+            health = queue['health_seconds']
+            lines.append(f"Sağlık işi: {str(health) + ' sn' if health is not None else 'ölçülemedi'}.")
+            count = queue['portfolio_samples']
+            if count:
+                lines.append(f"Son portföy işleri (N={count}): medyan {queue['portfolio_median_seconds']} sn, "
+                             f"en yüksek {queue['portfolio_max_seconds']} sn.")
     if value['market'] == 'gold':
         lines += ['', 'GC=F ve kurdan hesaplanan teorik seri, tarihli analiz kapanışıdır.',
                   'Banka alış kotasyonu tasfiye değerini gösterir. Geçerli zaman damgası ve bankanın alış yönü ayrı koşullardır.']
@@ -159,10 +212,13 @@ def main():
     parser.add_argument('--dump', type=Path)
     parser.add_argument('--ledger', type=Path)
     parser.add_argument('--publish', action='store_true')
+    parser.add_argument('--github-queue', action='store_true')
     args = parser.parse_args()
     root = Path.cwd()
     end = args.end or datetime.now(calendar.IST).date() - timedelta(days=1)
     value = measure(root, end, dump=args.dump, ledger_path=args.ledger)
+    if args.github_queue:
+        value['queue'] = queue_from_actions()
     if args.publish:
         atomic_json(root / 'data/advisor/session_health.json', value)
         (root / 'data/advisor/session_health.md').write_text(report(value), encoding='utf-8')

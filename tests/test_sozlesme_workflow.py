@@ -78,7 +78,7 @@ def test_workflow_dosyalari_yerinde():
 
 def test_session_health_only_writes_its_reports_on_main():
     workflow = _yukle("session-health.yml")
-    assert workflow["permissions"] == {"contents": "write"}
+    assert workflow["permissions"] == {"contents": "write", "actions": "read"}
     assert workflow["concurrency"] == {
         "group": "repo-commit", "cancel-in-progress": False, "queue": "max"}
     job = workflow["jobs"]["measure"]

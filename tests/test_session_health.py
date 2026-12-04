@@ -58,3 +58,25 @@ def test_late_delivery_counts_only_if_the_linked_snapshot_is_from_that_session(t
     _, linked, historical, _ = classify(ledger.events, {day})
     assert linked[day]['key'] == 'same-receipt'
     assert historical[day]['key'] == 'next-receipt'
+
+
+def test_actions_queue_uses_runner_start_and_skips_retries():
+    from scripts.session_health import github_queue
+
+    base = 'repos/owner/project/actions'
+    created = '2026-12-07T04:25:00Z'
+    health = {'id': 1, 'run_attempt': 1, 'created_at': created}
+    portfolio = {'id': 2, 'run_attempt': 1, 'created_at': created}
+    retry = {'id': 3, 'run_attempt': 2, 'created_at': created}
+    responses = {
+        base + '/runs/1': health,
+        base + '/runs/1/attempts/1/jobs': {
+            'jobs': [{'started_at': '2026-12-07T04:25:13Z', 'conclusion': None}]},
+        base + '/runs/2/attempts/1/jobs': {
+            'jobs': [{'started_at': '2026-12-07T04:25:04Z', 'conclusion': 'success'}]},
+        base + '/workflows/portfolio.yml/runs?branch=main&status=completed&per_page=8': {
+            'workflow_runs': [portfolio, retry]},
+    }
+    assert github_queue('owner/project', '1', 1, responses.__getitem__) == {
+        'health_seconds': 13, 'portfolio_samples': 1,
+        'portfolio_median_seconds': 4, 'portfolio_max_seconds': 4}

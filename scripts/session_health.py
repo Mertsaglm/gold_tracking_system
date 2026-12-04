@@ -14,6 +14,7 @@ from advisor.service import configuration
 
 SPREAD_REASON = 'Banka makası bugün fazla geniş.'
 OBSERVED = ('runs', 'spread_runs', 'data_runs')
+RECEIPT_START = {'bist': '2026-11-19', 'gold': '2026-11-24'}
 
 
 def last_sessions(end, cfg):
@@ -30,7 +31,7 @@ def last_sessions(end, cfg):
 
 def classify(events, days):
     receipts, counts = defaultdict(list), defaultdict(Counter)
-    by_hash, linked_cycle, check_times = {}, {}, set()
+    by_hash, linked_cycle, historical_links, check_times = {}, {}, {}, set()
     spread_symbols = defaultdict(set)
     for sequence, event in enumerate(events):
         data = event['data']
@@ -63,8 +64,10 @@ def classify(events, days):
                     and anchor['at'] == receipt.get('snapshot_at') and anchor['at'] in check_times
                     and datetime.fromisoformat(anchor['at']).astimezone(calendar.IST).date().isoformat() >= day
                     and anchor['kind'] in {'session_check', 'candidate_check', 'valuation'}):
-                linked_cycle[day] = event
-    return receipts, linked_cycle, counts
+                historical_links[day] = event
+                if datetime.fromisoformat(anchor['at']).astimezone(calendar.IST).date().isoformat() == day:
+                    linked_cycle[day] = event
+    return receipts, linked_cycle, historical_links, counts
 
 
 def sql_evidence(con, market, source_days, root):
@@ -106,32 +109,42 @@ def measure(root, end, *, dump=None, ledger_path=None):
     if not path.is_file():
         raise FileNotFoundError('Aktif karar defteri bulunamadı.')
     ledger = Ledger(path)
-    receipts, linked, counts = classify(ledger.events, source_days)
+    receipts, linked, historical, counts = classify(ledger.events, source_days)
     with history.connection(root, market, dump_path=dump) as con:
         sql = sql_evidence(con, market, set(source_days.values()), root)
     runs = []
     for day, source_day in source_days.items():
         complete = bool(sql.get(source_day) and day in linked)
         runs.append({'day': day, 'source_day': source_day, 'sql_valid': bool(sql.get(source_day)),
-                     'ledger_linked': day in linked, 'receipt': ('tam' if day in linked else
+                     'ledger_linked': day in linked, 'receipt_supported': day >= RECEIPT_START[market],
+                     'legacy_complete': bool(sql.get(source_day) and day in historical), 'receipt': ('tam' if day in linked else
+                     'farklı gün görünümü' if day in historical else
                      'bağ doğrulanamadı' if any(e['data'].get('closing_complete') is True for _, e in receipts[day])
                      else 'eksik' if receipts[day] else 'yok'),
                      'complete': complete, **{key: counts[day][key] for key in OBSERVED}})
+    supported = [row for row in runs if row['receipt_supported']]
     return {'schema_version': 1, 'market': market, 'sessions': runs,
-            'complete': sum(row['complete'] for row in runs), 'expected': len(runs)}
+            'complete': sum(row['complete'] for row in runs), 'expected': len(runs),
+            'receipt_period': {'start': RECEIPT_START[market], 'expected': len(supported),
+                               'complete': sum(row['complete'] for row in supported)},
+            'legacy_complete': sum(row['legacy_complete'] for row in runs)}
 
 
 def report(value):
     rows = value['sessions']
+    period = value['receipt_period']
     lines = ['# Tam seans teslimi', '',
              f"{value['market'].upper()} · {rows[0]['day']}–{rows[-1]['day']} · {value['complete']}/{value['expected']}",
-             '', 'Geçerli tarihli SQL, mühürlü karar çevrimi ve bağlı tam kapanış makbuzu birlikte gerekir.',
+             f"Makbuz mekanizması döneminde {period['complete']}/{period['expected']} (başlangıç {period['start']}).",
+             f"Eski tarih kuralıyla son {value['expected']} seans: {value['legacy_complete']}/{value['expected']}.",
+             '', 'Geçerli tarihli SQL, aynı İstanbul gününe ait mühürlü çevrim ve bağlı tam makbuz gerekir.',
+             'Makbuz ertesi gün teslim edilebilir. Mekanizma öncesi günler yalnız tarihsel görünümde kalır.',
              'Geniş makas ve veri engeli ayrı sayılır. İkisi aynı çevrimde görülebilir.', '',
              '| Seans | SQL günü | SQL geçerli | Makbuz | Teslim | Çevrim | Makas | Veri engeli |',
              '|---|---|---|---|---|---:|---:|---:|']
     for row in rows:
         sql = 'evet' if row['sql_valid'] else 'hayır'
-        complete = 'evet' if row['complete'] else 'hayır'
+        complete = ('evet' if row['complete'] else 'hayır') if row['receipt_supported'] else 'mekanizma öncesi'
         lines.append(f"| {row['day']} | {row['source_day']} | {sql} | {row['receipt']} | {complete} | "
                      f"{row['runs']} | {row['spread_runs']} | {row['data_runs']} |")
     if value['market'] == 'gold':

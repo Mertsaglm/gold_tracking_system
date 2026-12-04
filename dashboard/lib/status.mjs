@@ -102,7 +102,12 @@ function validSessionHealth(data, market) {
       && typeof row.sql_valid === 'boolean' && typeof row.complete === 'boolean'
       && typeof row.receipt === 'string'
       && ['runs','spread_runs','data_runs'].every(key => Number.isSafeInteger(row[key]) && row[key] >= 0))
-    && data.complete === rows.filter(row => row.complete).length;
+    && data.complete === rows.filter(row => row.complete).length
+    && (data.receipt_period == null || (
+      typeof data.receipt_period.start === 'string'
+      && data.receipt_period.expected === rows.filter(row => row.receipt_supported === true).length
+      && data.receipt_period.complete === rows.filter(row => row.receipt_supported === true && row.complete).length
+      && data.legacy_complete === rows.filter(row => row.legacy_complete === true).length));
 }
 
 export async function collect(reader, healthReader) {

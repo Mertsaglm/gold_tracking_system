@@ -15,14 +15,14 @@ def test_spread_is_separate_and_receipt_must_link_a_cycle(tmp_path):
     anchor = ledger.root_hash
     ledger.add('notification', 'bad-receipt', at, closing_complete=True, report_day=day,
                snapshot_at=at, snapshot_ledger_hash='missing')
-    _, linked, counts = classify(ledger.events, {day})
+    _, linked, _, counts = classify(ledger.events, {day})
     assert not linked
     assert counts[day] == {'runs': 1, 'spread_runs': 1, 'data_runs': 0}
     ledger.add('notification', 'receipt', at, closing_complete=True, report_day=day,
                snapshot_at=at, snapshot_ledger_hash=anchor)
     ledger.add('session_check', 'failed-check', day + 'T13:00:00+03:00', in_execution_window=True,
                valid_quotes=0, expected_quotes=1, data_blocked_symbols=['GRAM'])
-    _, linked, counts = classify(ledger.events, {day})
+    _, linked, _, counts = classify(ledger.events, {day})
     assert linked[day]['key'] == 'receipt'
     assert counts[day] == {'runs': 2, 'spread_runs': 1, 'data_runs': 1}
 
@@ -44,3 +44,17 @@ def test_gold_requires_expected_theoretical_source_and_positive_prices():
         ('2026-12-02',3900,41,0,'GC=F'),
         ('2026-12-03',3900,41,5141,'XAUUSD=X');""")
     assert sql_evidence(con, 'gold', {'2026-12-01', '2026-12-02', '2026-12-03'}, None) == {'2026-12-01': True}
+
+
+def test_late_delivery_counts_only_if_the_linked_snapshot_is_from_that_session(tmp_path):
+    ledger = Ledger(tmp_path / 'events.jsonl')
+    day = '2026-11-19'
+    same_day = day + 'T22:00:00+03:00'
+    next_day = '2026-11-20T02:15:00+03:00'
+    for name, at in [('same', same_day), ('next', next_day)]:
+        ledger.add('session_check', name, at)
+        ledger.add('notification', name + '-receipt', next_day, report_day=day, closing_complete=True,
+                   snapshot_at=at, snapshot_ledger_hash=ledger.root_hash)
+    _, linked, historical, _ = classify(ledger.events, {day})
+    assert linked[day]['key'] == 'same-receipt'
+    assert historical[day]['key'] == 'next-receipt'

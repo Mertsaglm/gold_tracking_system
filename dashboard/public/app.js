@@ -89,7 +89,11 @@ function sessionHealthPanel(s) {
   const health = s.session_health;
   if (!health) return empty('Tam seans teslim raporu bekleniyor.');
   const rows = health.sessions.slice().reverse();
-  return `<section class="panel"><div class="panel-head"><h2>Tam seans teslimi</h2>${badge(`${health.complete}/${health.expected} seans`,health.complete===health.expected?'':'warn')}</div><p class="panel-subtitle">${esc(date(rows.at(-1).day))} – ${esc(date(rows[0].day))} · Geçerli SQL, bağlı karar çevrimi ve tam kapanış makbuzu</p><details><summary>Seans ve çevrim ayrıntısı</summary><div class="table-wrap"><table><thead><tr><th>SEANS</th><th>SQL GÜNÜ</th><th>MAKBUZ</th><th>TESLİM</th><th>MAKAS</th><th>VERİ ENGELİ</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${esc(date(r.day))}</td><td>${esc(date(r.source_day))} · ${r.sql_valid?'geçerli':'eksik'}</td><td>${esc(r.receipt)}</td><td>${r.complete?'tam':'eksik'}</td><td>${r.spread_runs}/${r.runs}</td><td>${r.data_runs}/${r.runs}</td></tr>`).join('')}</tbody></table></div></details></section>`;
+  const period = health.receipt_period ?? health;
+  const history = health.receipt_period
+    ? ` · Son ${health.expected} seans ${health.complete}/${health.expected}, eski sayaç ${health.legacy_complete}/${health.expected}`
+    : '';
+  return `<section class="panel"><div class="panel-head"><h2>Tam seans teslimi</h2>${badge(`${period.complete}/${period.expected} seans`,period.complete===period.expected && period.expected>0?'':'warn')}</div><p class="panel-subtitle">${esc(date(rows.at(-1).day))} – ${esc(date(rows[0].day))} · Geçerli SQL, bağlı karar çevrimi ve tam kapanış makbuzu${history}</p><details><summary>Seans ve çevrim ayrıntısı</summary><div class="table-wrap"><table><thead><tr><th>SEANS</th><th>SQL GÜNÜ</th><th>MAKBUZ</th><th>TESLİM</th><th>MAKAS</th><th>VERİ ENGELİ</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${esc(date(r.day))}</td><td>${esc(date(r.source_day))} · ${r.sql_valid?'geçerli':'eksik'}</td><td>${esc(r.receipt)}</td><td>${r.receipt_supported===false?'mekanizma öncesi':r.complete?'tam':'eksik'}</td><td>${r.spread_runs}/${r.runs}</td><td>${r.data_runs}/${r.runs}</td></tr>`).join('')}</tbody></table></div></details></section>`;
 }
 
 function renderContent() {

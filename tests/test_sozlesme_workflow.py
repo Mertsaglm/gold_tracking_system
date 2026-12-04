@@ -73,7 +73,20 @@ def test_workflow_dosyalari_yerinde():
     zırh GitHub'da hiçbir yerde koşmuyordu.
     """
     assert sorted(p.name for p in WF.glob("*.yml")) == [
-        "advisor-recovery.yml", "advisor-watchdog.yml", "archive.yml", "cloud-recovery.yml", "daily.yml", "docs-links.yml", "portfolio.yml", "test.yml"]
+        "advisor-recovery.yml", "advisor-watchdog.yml", "archive.yml", "cloud-recovery.yml", "daily.yml", "docs-links.yml", "independent-trial.yml", "portfolio.yml", "session-health.yml", "test.yml"]
+
+
+def test_session_health_only_writes_its_reports_on_main():
+    workflow = _yukle("session-health.yml")
+    assert workflow["permissions"] == {"contents": "write", "actions": "read"}
+    assert workflow["concurrency"] == {
+        "group": "repo-commit", "cancel-in-progress": False, "queue": "max"}
+    job = workflow["jobs"]["measure"]
+    assert job["if"] == "github.ref == 'refs/heads/main'"
+    commands = "\n".join(_komutlar(job["steps"]))
+    staged = [line.split() for line in commands.splitlines() if line.lstrip().startswith("git add ")]
+    assert staged == [["git", "add", "data/advisor/session_health.json", "data/advisor/session_health.md"]]
+    assert "scripts.session_health --publish" in commands
 
 
 # ------------------------------------------------------------ daily.yml sırası

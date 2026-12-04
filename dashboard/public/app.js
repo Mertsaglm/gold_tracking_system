@@ -85,12 +85,23 @@ function legacyPage(s) {
   return `<section class="panel"><div class="panel-head"><h2>Önceki sistemin karnesi</h2>${badge('V1 arşivi','gray')}</div><p class="panel-subtitle">${esc(s.legacy.note)}</p><div class="table-wrap"><table><thead><tr><th>KAYNAK</th><th>TAHMİN KAYDI</th><th>SONUÇLANAN / GİRİLEN</th><th>ÖLÇÜLEN SONUÇ</th></tr></thead><tbody>${s.legacy.sources.map(r=>`<tr><td><strong>${esc(r.source)}</strong><small>${esc(r.decision||'')}</small></td><td>${num(r.decisions,0)}</td><td>${num(r.entered??r.resolved,0)}</td><td>${pct(r.average_trade_return_pct??r.gram_effect_pct)}<small>${market==='bist'?'İşlem ortalaması':'Gram etkisi'} · Portföy getirisi değildir</small></td></tr>`).join('')}</tbody></table></div><div class="note-strip">Replay verisi canlı kararlardan ayrı gösterilir. Küçük örneklem ve seçilmiş işlemler başarı iddiasını sınırlıyor.</div></section><section class="panel"><div class="panel-head"><h2>Son eski analizlerin gerekçeleri</h2></div>${s.legacy.recent.length?s.legacy.recent.map(d=>`<details><summary>${esc(d.symbol)} · ${esc(d.signal)} · ${esc(d.action)}</summary><p class="body-copy">${esc(d.thesis)}</p><p class="body-copy">Risk: ${esc(d.key_risk)}</p><p class="body-copy">Eski LLM yorumu. Haber dayanağı ayrıca doğrulanmalıdır.</p></details>`).join(''):empty('Eski strateji özeti yukarıdaki tabloda.','Ayrıntılı günlük raporlar proje içindeki reports klasöründe korunuyor.')}</section>`;
 }
 
+function sessionHealthPanel(s) {
+  const health = s.session_health;
+  if (!health) return empty('Tam seans teslim raporu bekleniyor.');
+  const rows = health.sessions.slice().reverse();
+  const period = health.receipt_period ?? health;
+  const history = health.receipt_period
+    ? ` · Son ${health.expected} seans ${health.complete}/${health.expected}, eski sayaç ${health.legacy_complete}/${health.expected}`
+    : '';
+  return `<section class="panel"><div class="panel-head"><h2>Tam seans teslimi</h2>${badge(`${period.complete}/${period.expected} seans`,period.complete===period.expected && period.expected>0?'':'warn')}</div><p class="panel-subtitle">${esc(date(rows.at(-1).day))} – ${esc(date(rows[0].day))} · Geçerli SQL, bağlı karar çevrimi ve tam kapanış makbuzu${history}</p><details><summary>Seans ve çevrim ayrıntısı</summary><div class="table-wrap"><table><thead><tr><th>SEANS</th><th>SQL GÜNÜ</th><th>MAKBUZ</th><th>TESLİM</th><th>MAKAS</th><th>VERİ ENGELİ</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${esc(date(r.day))}</td><td>${esc(date(r.source_day))} · ${r.sql_valid?'geçerli':'eksik'}</td><td>${esc(r.receipt)}</td><td>${r.receipt_supported===false?'mekanizma öncesi':r.complete?'tam':'eksik'}</td><td>${r.spread_runs}/${r.runs}</td><td>${r.data_runs}/${r.runs}</td></tr>`).join('')}</tbody></table></div></details></section>`;
+}
+
 function renderContent() {
   const s=current();
   if (!s) { $('#content').innerHTML=empty('Bu portföy henüz yüklenemedi.',response?.errors?.[market]||'Veri bekleniyor.'); return; }
   $('#analysis-date').textContent=`Analiz: ${date(s.analysis_date)} · ${s.health.quote_coverage}/${s.health.expected_quotes} fiyat`;
   let content='';
-  if (view==='overview') content=`<div class="grid"><div>${chartPanel(s)}${decisionPanel(s)}</div><div class="side-column">${hero(s)}${metricsPanel(s)}${exposurePanel(response?.portfolios)}${operatingPanel(s)}${weeklyPanel(s)}${newsPanel(s)}</div></div>`;
+  if (view==='overview') content=`<div class="grid"><div>${chartPanel(s)}${decisionPanel(s)}</div><div class="side-column">${hero(s)}${metricsPanel(s)}${exposurePanel(response?.portfolios)}${operatingPanel(s)}${weeklyPanel(s)}${sessionHealthPanel(s)}${newsPanel(s)}</div></div>`;
   if (view==='decisions') content=funnelPanel(s)+decisionPanel(s,true)+costs(s);
   if (view==='portfolio') content=portfolioExperimentPanel(s)+positions(s)+exposurePanel(response?.portfolios)+riskPanel(s)+weeklyPanel(s)+trades(s)+chartPanel(s)+costs(s);
   if (view==='learning') content=portfolioExperimentPanel(s)+candidatePanel(s)+evidencePanel(s)+learningPage(s);

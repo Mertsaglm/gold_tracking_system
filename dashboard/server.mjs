@@ -22,6 +22,9 @@ const server = http.createServer(async (req, res) => {
       const data = await collect(async market => {
         if (!sources[market]) throw new Error('Yerel dosya yolu yok.');
         return validate(JSON.parse(await readFile(sources[market], 'utf8')), market);
+      }, async market => {
+        if (!sources[market]) return null;
+        return JSON.parse(await readFile(path.join(path.dirname(sources[market]), 'session_health.json'), 'utf8'));
       });
       res.writeHead(200, {'Content-Type': 'application/json; charset=utf-8'});
       return res.end(JSON.stringify(data));

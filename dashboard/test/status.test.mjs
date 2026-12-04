@@ -56,3 +56,21 @@ test('nested malformed data is rejected before the browser can lose both account
    assert.ok(result.errors.bist);assert.equal(result.portfolios.gold.strategy.cash_try,5000);
  }
 });
+
+test('closing health uses the market report and a missing report preserves the portfolio',async()=>{
+  const days=Array.from({length:20},(_,i)=>({
+    day:'2026-11-'+String(i+1).padStart(2,'0'), source_day:'2026-11-'+String(i+1).padStart(2,'0'),
+    sql_valid:true, complete:i===0, receipt:i===0?'tam':'yok', runs:1, spread_runs:1, data_runs:0,
+  }));
+  const health={schema_version:1,market:'bist',sessions:days,expected:20,complete:1};
+  const result=await collect(snapshot,async m=>{
+    if(m==='gold')throw new Error('Fixture: artifact not present');
+    return health;
+  });
+  assert.equal(result.portfolios.bist.session_health.complete,1);
+  assert.equal(result.portfolios.bist.session_health.sessions[0].spread_runs,1);
+  assert.equal(result.portfolios.gold.strategy.cash_try,5000);
+  assert.equal(result.portfolios.gold.session_health,undefined);
+  const mismatched=await collect(snapshot,async()=>({...health,complete:2}));
+  assert.equal(mismatched.portfolios.bist.session_health,undefined);
+});

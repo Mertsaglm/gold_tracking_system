@@ -49,6 +49,7 @@ jobs:
           cache: pip
       - if: steps.approval.outputs.active == 'true'
         name: Mühürlü gözlemleri işle ve güncel karşılaştırmayı sakla
+        shell: bash
         run: |
           pip install --quiet -r requirements-runtime.txt
           end="$(TZ=Europe/Istanbul date --date=yesterday +%F)"

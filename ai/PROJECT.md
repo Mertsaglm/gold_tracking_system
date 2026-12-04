@@ -2,6 +2,17 @@
 
 Güncel devir [STATE](STATE.md), dokümanlar [proje haritasında](../docs/PROJE-ICINDEKILER.md), son araştırma [25 Kasım denetiminde](../docs/TAHMIN-DENETIMI-2026-11-25.md).
 
+## Proje yönetimi — 2026-12-05
+
+İşletimde doğruluk, zaman sırası, kayıt bütünlüğü ve nedenin çözümü önceliklidir.
+Trend, ödül/risk, makas, katkı zamanı ve sıralama ayrı sınanabilir hipotezlerdir.
+Düşük maliyetli kontrollü sanal deneyleri kuralları önceden belirleyerek başlat.
+Yerleşik kapsam içindeki araştırmaya yeni üstünlük kanıtı veya rutin onay kapısı
+ekleme. Ana politika değişikliğini maliyet sonrası ileri kanıtla değerlendir.
+Gerçek işlem ve ek harcama kapsam dışıdır. Üretim, erişim ve geri alınması zor
+değişikliklerde mevcut onay sınırları uygulanır. Yeni oturum önce tarihli görevleri,
+mühürleri ve beklenen çıktıları [STATE](STATE.md) üzerinden doğrular.
+
 ## Araştırma yaklaşımı — 2026-11-24
 
 Mevcut ana strateji ve eş bütçeli pasif kol referanstır. Kontrollü rakipler

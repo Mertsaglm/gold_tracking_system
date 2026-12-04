@@ -1,5 +1,11 @@
 # Mevcut durum
 
+## Revizyon paketi — 2026-12-04
+
+- 3 Aralık kesitinde makbuz sisteminin olduğu sekiz seansın **0/8**'i tam. Son 20 seans 0/20. [Sağlık PR #5](https://github.com/Mertsaglm/gold_tracking_system/pull/5) workflow envanter sözleşmesiyle eşitlendi.
+- [Kapanış #3](https://github.com/Mertsaglm/gold_tracking_system/pull/3) 23.02 ilk deneme. Açık rapor günüyle gece/sabah telafi planı var. Dış tetikleyici ve yetkisi doğrulanmayı bekliyor. [Altın zamanlama ve makas PR #6](https://github.com/Mertsaglm/gold_tracking_system/pull/6) ayrı ve varsayılanı kapalı.
+- Yayın ve ilk üç seansın canlı kabulü açık. [Kabul, kapasite ve tetikleme planı](../docs/ISLETIM-2026-11-18.md).
+
 ## Son doğrulanmış üretim kesiti — 2026-12-03
 
 - 21.47 İstanbul görünümü 1/1 geçerli GRAM referans fiyatı ve 2 Aralık teorik analiz tarihi taşıyor. 23.33'teki telafi makbuzu eksik. [3 Aralık çevrimi](https://github.com/Mertsaglm/gold_tracking_system/actions/runs/47197049148)
@@ -84,9 +90,10 @@ Bu ölçümden model terfisi veya canlı varsayım değişikliği çıkmadı.
 
 ## Sıradaki 3 İş
 
-1. Kapanış PR'ının CI ve diff incelemesini takip et. DoD: Onaylı yayından sonra ilk üç seansın SQL, defter ve tam kapanış makbuzu kaydedilir.
-2. Ortak T0'ı ve bağımsız ileri deneyleri ayrı takip et. DoD: Aynı seans ve katkı kesitinde net performans, düşüş, dolumlar ve işleyen veri kapsamı görünür.
-3. Vadesi dolan BIST mühürlerini ve veri kalitesi işlerini izle. DoD: Ölçümde beklenen ve gerçekleşen N, sabit vade, maliyet ve tekrar üretilebilir çıktı kaydedilir.
+1. Kapanış ve sağlık PR'ları için birleşik test ve yayın onayı. DoD: İlk üç gerçek seansta tarihli kabul ve kuyruk ölçümü kaydedilir.
+2. Onaylı tarihte izole sanal deneyin ilk geçerli ortak gözlemi. DoD: Eş katkı ve sözleşme hash'iyle ayrı defter teyidi.
+3. Vadesi gelen Aralık mühürleri ve kapanış tetikleme incelemesi. DoD: Sonuç veya terminal eksik makbuzu ve doğrulanmış zamanlayıcı bilgisi.
+
 
 ## TAKVİM
 

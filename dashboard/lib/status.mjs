@@ -65,11 +65,11 @@ export function validate(data, market) {
   return data;
 }
 
-export async function readRemote(market, {token, fetcher = fetch} = {}) {
+async function readArchive(market, filename, {token, fetcher = fetch} = {}) {
   if (market === 'bist' && !token) throw new Error('Özel BIST deposu için sunucuda GitHub okuma bağlantısı eksik.');
   const headers = {Accept: 'application/vnd.github.raw+json', 'X-GitHub-Api-Version': '2022-11-28'};
   if (token) headers.Authorization = `Bearer ${token}`;
-  const url = `https://api.github.com/repos/${REPOSITORIES[market]}/contents/data/advisor/latest.json?ref=main`;
+  const url = `https://api.github.com/repos/${REPOSITORIES[market]}/contents/data/advisor/${filename}?ref=main`;
   const response = await fetcher(url, {headers, signal: AbortSignal.timeout(15000), redirect: 'error'});
   if (!response.ok) throw new Error(`Portföy arşivi alınamadı (HTTP ${response.status}).`);
   const reader = response.body.getReader();
@@ -82,12 +82,39 @@ export async function readRemote(market, {token, fetcher = fetch} = {}) {
       chunks.push(value);
     }
   } finally { reader.releaseLock(); }
-  return validate(JSON.parse(Buffer.concat(chunks).toString('utf8')), market);
+  return JSON.parse(Buffer.concat(chunks).toString('utf8'));
 }
 
-export async function collect(reader) {
+export async function readRemote(market, options) {
+  return validate(await readArchive(market, 'latest.json', options), market);
+}
+
+export function readRemoteHealth(market, options) {
+  return readArchive(market, 'session_health.json', options);
+}
+
+function validSessionHealth(data, market) {
+  const rows = data?.sessions;
+  return data?.schema_version === 1 && data.market === market && Array.isArray(rows)
+    && data.expected === 20 && rows.length === data.expected
+    && rows.every(row => row && /^\d{4}-\d{2}-\d{2}$/.test(row.day)
+      && /^\d{4}-\d{2}-\d{2}$/.test(row.source_day)
+      && typeof row.sql_valid === 'boolean' && typeof row.complete === 'boolean'
+      && typeof row.receipt === 'string'
+      && ['runs','spread_runs','data_runs'].every(key => Number.isSafeInteger(row[key]) && row[key] >= 0))
+    && data.complete === rows.filter(row => row.complete).length;
+}
+
+export async function collect(reader, healthReader) {
   const markets = Object.keys(REPOSITORIES);
-  const results = await Promise.allSettled(markets.map(async market => validate(await reader(market), market)));
+  const results = await Promise.allSettled(markets.map(async market => {
+    const [snapshot, health] = await Promise.all([
+      reader(market),
+      healthReader ? Promise.resolve().then(() => healthReader(market)).catch(() => null) : null,
+    ]);
+    const data = validate(snapshot, market);
+    return validSessionHealth(health, market) ? {...data, session_health: health} : data;
+  }));
   const portfolios = {}, errors = {};
   results.forEach((result, i) => {
     if (result.status === 'fulfilled') portfolios[markets[i]] = validate(result.value, markets[i]);

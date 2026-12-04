@@ -1,0 +1,38 @@
+name: Tam seans teslimi
+
+on:
+  schedule:
+    # 07:25 İstanbul, geçen işlem gününün kapanış telafilerinden sonra.
+    - cron: '25 4 * * 2-6'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: repo-commit
+  cancel-in-progress: false
+
+jobs:
+  measure:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+          cache: pip
+      - run: |
+          pip install --quiet -r requirements-runtime.txt
+          python -m scripts.session_health --publish
+      - name: Raporu kaydet
+        run: |
+          git config user.name 'birikim-advisor'
+          git config user.email 'actions@github.com'
+          git add data/advisor/session_health.json data/advisor/session_health.md
+          if ! git diff --cached --quiet; then
+            git commit -m 'advisor: tam seans teslim raporu'
+            bash ops/push_retry.sh
+          fi

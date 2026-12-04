@@ -1,4 +1,4 @@
-import {authorized, collect, readRemote} from '../lib/status.mjs';
+import {authorized, collect, readRemote, readRemoteHealth} from '../lib/status.mjs';
 
 let cached, expires = 0;
 export default async function handler(req, res) {
@@ -12,7 +12,8 @@ export default async function handler(req, res) {
   }
   try {
     if (!cached || Date.now() >= expires) {
-      cached = await collect(market => readRemote(market, {token: process.env.ADVISOR_GITHUB_TOKEN}));
+      const options = {token: process.env.ADVISOR_GITHUB_TOKEN};
+      cached = await collect(market => readRemote(market, options), market => readRemoteHealth(market, options));
       expires = Date.now() + 45000;
     }
     return res.status(200).json(cached);

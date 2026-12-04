@@ -42,6 +42,7 @@ def test_automatic_trial_is_independent_and_approval_gated():
     assert job['if'] == "github.ref == 'refs/heads/main'"
     assert 'activation.json' in job['steps'][1]['run']
     assert all(step['if'] == "steps.approval.outputs.active == 'true'" for step in job['steps'][2:])
+    assert job['steps'][-1]['shell'] == 'bash'
     execution = job['steps'][-1]['run']
     assert 'git add "$TRIAL_DIR/latest.json"' in execution
     assert 'git add "$TRIAL_DIR/events.jsonl"' in execution

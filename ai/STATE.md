@@ -4,6 +4,7 @@
 
 - 3 Aralık kesitinde makbuz sisteminin olduğu sekiz seansın **0/8**'i tam. Son 20 seans 0/20. [Sağlık PR #5](https://github.com/Mertsaglm/gold_tracking_system/pull/5) workflow envanter sözleşmesiyle eşitlendi.
 - [Kapanış #3](https://github.com/Mertsaglm/gold_tracking_system/pull/3) 23.02 ilk deneme. Açık rapor günüyle gece/sabah telafi planı var. Dış tetikleyici ve yetkisi doğrulanmayı bekliyor. [Altın zamanlama ve makas PR #6](https://github.com/Mertsaglm/gold_tracking_system/pull/6) ayrı ve varsayılanı kapalı.
+- Yerel birleşik doğrulama, üretim tabanı `3d48a30`. Altın 1.103 Python, 11 atlama, 13 panel testi, build ve 129 bağlantı geçti. [Ayrı deney PR'ı](https://github.com/Mertsaglm/gold_tracking_system/pull/6).
 - Yayın ve ilk üç seansın canlı kabulü açık. [Kabul, kapasite ve tetikleme planı](../docs/ISLETIM-2026-11-18.md).
 
 ## Son doğrulanmış üretim kesiti — 2026-12-03

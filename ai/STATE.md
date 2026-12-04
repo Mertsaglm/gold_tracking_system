@@ -1,5 +1,12 @@
 # Mevcut durum
 
+## 5 Aralık 2026 · Kontrollü yayın
+
+- BIST #7, #9, #10 ve #6, altın #4 ve #3 üretimde. Bu deponun [kapanış yayını `a53c077`](https://github.com/Mertsaglm/gold_tracking_system/commit/a53c07717c7eb3237a2c038c60b5211abb70a56d) ve [ana dal CI'ı](https://github.com/Mertsaglm/gold_tracking_system/actions/runs/47434698246) doğrulandı.
+- 4 Aralık üretim kapsülleriyle iki piyasada beşer T0 sözleşmesi ve BIST momentum defteri geçici kopyalarda oynatıldı. Sözleşmeler, önekler ve tekrar koşusunun defter karmaları korundu.
+- [Sağlık #5](https://github.com/Mertsaglm/gold_tracking_system/pull/5) 7–9 Aralık canlı kapanış gözlemlerinden sonra ele alınır. [Bağımsız deney #6](https://github.com/Mertsaglm/gold_tracking_system/pull/6) otomasyonla hazırlandı, açılış ikinci onayı bekliyor.
+- Dış çağrı için yakın zamanda kullanılan sınırlı bir GitHub anahtarı bulundu. 16 Aralık'ta sona eriyor. Çağıran servis ve anahtarın depo yetkileri doğrulanmadı. 1–4 Aralık Actions depolaması 616,5 GB-saat, brüt 0,21 USD ve net 0 USD. [İşletim ve kabul kaydı](../docs/ISLETIM-2026-11-18.md).
+
 ## Revizyon paketi — 2026-12-04
 
 - 3 Aralık kesitinde makbuz sisteminin olduğu sekiz seansın **0/8**'i tam. Son 20 seans 0/20. [Sağlık PR #5](https://github.com/Mertsaglm/gold_tracking_system/pull/5) workflow envanter sözleşmesiyle eşitlendi.
@@ -14,40 +21,7 @@
 - Ortak T0 27 Kasım. Beş aktif defter her biri 50.000 TL ilk ve 5.000 TL Aralık katkısını kaydetti. Dört çekirdek kolun ilk dolumu 27 Kasım 10.16 İstanbul. Kontrol kolunda dolum 0. 3 Aralık'ta pasif −%6,09, kalan çekirdek kollar −%4,87 katkı hariç getiri. Beş seans üstünlük kararı için yetersiz.
 - [Kapanış PR #3](https://github.com/Mertsaglm/gold_tracking_system/pull/3) 12 hedefli yerel testle incelemede. Bu paket için yayın ve ilk canlı tam kapanış açık.
 
-## Devir kontrolü — 2026-11-26
-
-26 Kasım 13.25 İstanbul kesitinde üretim arşivleri, kotasyonlar ve defterler doğrulandı.
-İnceleme dalının doküman CI'ı iki depoda geçti. Araştırma paketi ve işletim düzeltmeleri 25 Kasım main yayın paketinde. İlk yeni kodlu canlı finansal çevrim ayrı doğrulanır.
-Araştırma inceleme dalına gönderildi. [İlk paket `da41461`](https://github.com/Mertsaglm/gold_tracking_system/commit/da414615e5f0f3a7f41559663e6c0928874a1fa3).
-Üretim kaynağı `main`. Canlı kabul ayrıca ölçülür.
-
-| Konu | Son doğrulanmış durum |
-|---|---|
-| BIST üretimi | 26 Kasım 13.18 V2 33/33, analiz ve çekirdek SQL 25 Kasım. Tarihli BIST30 ve uygun giriş kotasyonu 30/30. [Üretim çevrimi](https://github.com/Mertsaglm/bist-analiz/actions/runs/45799662675) |
-| Altın üretimi | 26 Kasım 13.16 V2 1/1, analiz ve GC=F teorik SQL 25 Kasım. GRAM çekirdeğinde geçerli giriş kotasyonu. [Üretim çevrimi](https://github.com/Mertsaglm/gold_tracking_system/actions/runs/45799662442) |
-| Ortak T0 | 27 Kasım iki config için ortak seans. 26 Kasım kesitinde aday defterleri 0/0, bütçeler 50.000/5.000 TL, aktif defter zincirleri doğrulandı. Başlangıçta BIST 26 Kasım, altın 25 Kasım kaynak kapanışını ve aynı seansın geçerli çekirdek kotasyonlarını bekler. İlk katkı ve ilk dolum teyidi açık. [Sözleşme](../docs/PORTFOY-DENEYI-2026-10-01.md) |
-| Araştırma | Bağımsız momentum 25 Kasım'da başladı. 30/30 sıra, 50.000 TL katkı, 5 strateji ve 30 pasif dolum. 22 Aralık vadesi korunuyor. [İlk gün görünümü](https://github.com/Mertsaglm/bist-analiz/blob/044e14fd12286ee0d94328d5ba16fbd5a228fe10/data/advisor/latest.json) |
-| Tahmin araştırması | Ayrı 5/20/60 seans CPU koşusu tamamlandı. Altında sıfır getiri MAE'de üç ufukta önde. Kotasyon replay'inde ilk uygun kol 48.563,34 TL, dar makası bekleyen kol 48.330,93 TL. [Kanıt](../docs/TAHMIN-DENETIMI-2026-11-25.md) |
-| 26 Kasım tarihsel sınama | 25 Kasım kapanışı, 2.647 GC=F teorik gram günü. 59 olgun 20 seans tahmininde genişleyen Ridge MAE 5,36, sıfır 5,54 puan. Eş 340.000 TL katkıyla %3 ve %4 makas senaryolarında tüm aktif kollar pasifin altında. [Yerel ölçüm özeti](#26-kasım-tarihsel-ölçüm) |
-| Ek denetim | 24 Kasım gündüzü %4 çekirdek sınırı 32/32. Gün içi deneyde 36 eş dolum, 22 farklı saat. 25 Kasım 01.28 arşiv işi CSV'yi güncelledi; SQL/defter aynı. Sözleşme düzeltmesi main yayın paketinde. [Kanıt](../docs/TAHMIN-DENETIMI-2026-11-25.md) |
-| Yerel paket | Momentum/pasif hisse ve nakit payı, haftalık ortalama ve gün sayısı, stop ve stres ölçümleri. BIST OHLC reddinde dört ham değer. 25 Kasım main yayın paketinde. Her depoda 5 hedefli test, BIST'te 30 fiyat/telafi testi, 39 ortak modül eş. |
-| Veri İzleme | Vercel canlı dosyası doğrulandı. Parolalı oturum, altın otomatik gün sonu makbuzu ve yeni haftalık teslim açık. |
-| Kapasite | 24 Kasım aktif artifact: BIST 9 / 496 MB, altın 32 / 6,21 GB. Git defterleri 66,6 / 8,0 MB. BIST örnek günlük koşusu 4 dk 36 sn, V2 telafisi 3 dk 28 sn, CI toplamı 3 dk 48 sn. Hesap faturalama erişimi yok; kalan kota bilinmiyor. |
-
-ARCLK ve SELEC, V1 canlı evreni, V2 izleme evreni ve BIST30 dışında.
-Aynı Yahoo istemcisinin sonraki okuması iki barı da doğruladı. Üretimde
-reddedilen ilk ham değerler olmadığından kök neden doğrulanmadı.
-
-[BIST V2](https://github.com/Mertsaglm/bist-analiz/actions/runs/45464353034) ·
-[BIST CI](https://github.com/Mertsaglm/bist-analiz/actions/runs/45464429266) ·
-[Altın çevrimi](https://github.com/Mertsaglm/gold_tracking_system/actions/runs/45463521929) ·
-[Altın telafisi](https://github.com/Mertsaglm/gold_tracking_system/actions/runs/45464093885) ·
-[Altın günlük raporu](https://github.com/Mertsaglm/gold_tracking_system/actions/runs/45464140195) ·
-[Mühürlü momentum](https://github.com/Mertsaglm/bist-analiz/blob/7e19f7e3c369fd9c961f1258fac5efd750e68ca9/reports/champion-challenger-2026-11-24/bist-momentum-forward.json)
-
-Önceki çalışma ve ölçümler [24 Kasım denetiminde](../docs/DENETIM-2026-11-24.md),
-[portföy deneyinde](../docs/PORTFOY-DENEYI-2026-10-01.md) ve
-[işletim rehberinde](../docs/ISLETIM-2026-11-18.md).
+26 Kasım tarihli karşılaştırmalar ve yayın kanıtları [devir arşivinde](archive/STATE-2026-11-26-devir.md).
 
 ## Açık bulgular ve kanıt sınırı
 
@@ -91,10 +65,9 @@ Bu ölçümden model terfisi veya canlı varsayım değişikliği çıkmadı.
 
 ## Sıradaki 3 İş
 
-1. Kapanış ve sağlık PR'ları için birleşik test ve yayın onayı. DoD: İlk üç gerçek seansta tarihli kabul ve kuyruk ölçümü kaydedilir.
-2. Onaylı tarihte izole sanal deneyin ilk geçerli ortak gözlemi. DoD: Eş katkı ve sözleşme hash'iyle ayrı defter teyidi.
-3. Vadesi gelen Aralık mühürleri ve kapanış tetikleme incelemesi. DoD: Sonuç veya terminal eksik makbuzu ve doğrulanmış zamanlayıcı bilgisi.
-
+1. 7–9 Aralık kapanışlarını piyasa başına kaydet. DoD: Tarihli SQL, defter, tam makbuz ve güvenlik ihlali sonuçları üç seans için yazılı. Ardından sağlık işinin ilk üç kuyruk ölçümü.
+2. Dış tetikleyicinin sahibini ve yetkisini 16 Aralık öncesinde doğrula. DoD: Servis ve kapanış için kullanılabilirlik belgeli, gece/sabah telafisinin karar kaydı güncel.
+3. İkinci onayla bağımsız deneyleri aç, BIST vade işini izle. DoD: Ayrı ilk defter, zamanlanmış ikinci kayıt ve 15/22 Aralık için ölçüm veya açık eksik sonuç.
 
 ## TAKVİM
 
@@ -102,6 +75,7 @@ Bu ölçümden model terfisi veya canlı varsayım değişikliği çıkmadı.
 |---|---|:--:|---|
 | 2026-11-20 | İlk günlük Telegram canlı kabulü | 🤖 | BIST geçti, altın eksik |
 | 2026-11-25 | GC=F roll, bağımsız prim/FRED kapsamı | 🤖 | Bekliyor |
+| 2026-12-07–09 | Kapanış yayınının üç seanslık kabulü | 🤖 | Bekliyor |
 
 ## SENDE KALANLAR
 

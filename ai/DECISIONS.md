@@ -8,6 +8,19 @@ Güncel oturum devri ve doğrulama kesiti [STATE](STATE.md) dosyasındadır.
 
 ---
 
+## #037 — 2026-12-05 — Revizyon kapanışı ve ileri gözlem
+
+Mert bağımsız sanal deneylerin açılışını onayladı. Bunlar kapanış
+doğrulamasından ve sağlık yayınından sonra ayrı kayıtlarda açılır.
+Açılış onayı, deneylerin ana üretime etkisini ayırmak için mevcut yayın
+sırasıyla uygulanır. 10 Aralık ilk uygun seans. Mevcut T0, momentum ve
+mühürlü tahminler kendi ölçümleriyle sürer. Güvenlik ihlali ilgili kodun
+geri alınmasını gerektirir. İlk üç seansın teslim oranı düşükse telafi
+çalışması öne alınır. Sıfır ek bütçe ve tamamen sanal yatırım geçerlidir.
+[Tarihli görevler ve kanıt sınırı](../docs/ISLETIM-2026-11-18.md#5-aralık-2026--revizyon-devri).
+
+---
+
 ## #036 — 2026-11-26 — Teorik eğitim penceresi ve ekonomik sınama
 
 20 seans Ridge pencereleri ve ayrı ons/kur modeli ortak günlerde sınandı.

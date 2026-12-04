@@ -14,9 +14,10 @@ TRIAL = 'gold-contribution-timing-spread-v1'
 ARMS = {'first-four': 4.0, 'wait-four': 4.0, 'first-three': 3.0, 'cash': None}
 
 
-def advance(source, trial, cfg, start, end):
+def advance(source, trial, cfg, start, end, *, not_before=None):
     calendar.require_coverage(start, end, cfg)
     terms = {'id': TRIAL, 'start': start, 'initial_try': 50_000, 'monthly_try': 5_000,
+             'not_before': not_before.isoformat() if not_before else None,
              'arms': ARMS, 'wait_sessions': 3, 'tight_pct': 2.75,
              'execution_hash': portfolio_candidates._code_ids()[0],
              'settings_hash': digest(portfolio_candidates._economic_settings(cfg))}
@@ -35,7 +36,7 @@ def advance(source, trial, cfg, start, end):
             continue
         at = datetime.fromisoformat(event['at']).astimezone(calendar.IST)
         day = at.date().isoformat()
-        if not start <= day <= end or calendar.phase(at, cfg) == 'closed':
+        if not start <= day <= end or calendar.phase(at, cfg) == 'closed' or (not_before and at < not_before):
             continue
         quote = event['data']['quotes'].get('GRAM')
         if marketdata.price_problem(quote, cfg, at) or quote.get('kind') != 'bank_reference':
@@ -104,7 +105,13 @@ def main():
     parser.add_argument('--start', type=lambda value: date.fromisoformat(value).isoformat(), required=True)
     parser.add_argument('--end', type=lambda value: date.fromisoformat(value).isoformat(), required=True)
     parser.add_argument('--activate', action='store_true', help='İleri deney defterini açıkça etkinleştir.')
+    parser.add_argument('--not-before', type=datetime.fromisoformat,
+                       help='Onayın verildiği ISO saat ve saat dilimi.')
     args = parser.parse_args()
+    not_before = args.not_before
+    if args.activate and (not_before is None or not_before.tzinfo is None
+                          or not_before > datetime.now(calendar.IST)):
+        parser.error('İleri koşu için saat dilimli ve geçmişteki onay zamanı gerekli.')
     root = Path.cwd()
     cfg = service.configuration(root)
     today = datetime.now(calendar.IST).date().isoformat()
@@ -120,7 +127,7 @@ def main():
             if not path.exists() and args.start != today:
                 parser.error('İlk ileri koşunun tarihi bugün olmalı.')
             source, trial = Ledger(source_path), Ledger(path)
-            result = advance(source, trial, cfg, args.start, args.end)
+            result = advance(source, trial, cfg, args.start, args.end, not_before=not_before)
             if trial.events:
                 trial.save()
     else:

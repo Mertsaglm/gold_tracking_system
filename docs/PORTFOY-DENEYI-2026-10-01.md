@@ -247,3 +247,15 @@ için yetersiz. [Kotasyon replay makbuzu](../reports/champion-challenger-2026-11
 ```sh
 python -m scripts.portfolio_research --market gold --quote-ledger /tmp/events.jsonl --start 2026-09-25 --asof 2026-11-23 --output /tmp/gold-spread-yeni.json
 ```
+
+## 5 Aralık 2026 · Bağımsız altın katkı deneyi
+
+Altın bağımsız deneyinin GitHub Actions işi, İstanbul saatiyle salı–cumartesi
+07.42'de bir önceki takvim günü sonuna kadar mühürlü gözlemleri işler.
+`data/research/` altındaki deney dizininde tarihle birlikte onay saati
+kaydedilene kadar iş yalnızca onayı kontrol eder. İleri tarihli kayıt
+`activation.json` dosyasında `start` ve saat dilimli `approved_at` alanlarını taşır.
+Onaydan önceki gözlemler deney dışında kalır. Son maliyet sonrası
+karşılaştırma `latest.json` dosyasına, olay zinciri `events.jsonl` dosyasına
+yazılır. Ana portföy işiyle ayrı kuyruk kullanılır. Başarısız koşu sonraki
+işte aynı gözlemleri tekrar okuyabilir. Sorun GitHub işinde görünür.

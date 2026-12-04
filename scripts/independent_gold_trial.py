@@ -102,29 +102,46 @@ def summary(trial):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--start', type=lambda value: date.fromisoformat(value).isoformat(), required=True)
+    parser.add_argument('--start', type=lambda value: date.fromisoformat(value).isoformat(), required=False)
     parser.add_argument('--end', type=lambda value: date.fromisoformat(value).isoformat(), required=True)
     parser.add_argument('--activate', action='store_true', help='İleri deney defterini açıkça etkinleştir.')
     parser.add_argument('--not-before', type=datetime.fromisoformat,
                        help='Onayın verildiği ISO saat ve saat dilimi.')
+    parser.add_argument('--approved-run', action='store_true',
+                     help='Yalnız onay dosyasında açılmış ileri deneyi otomatik sürdür.')
     args = parser.parse_args()
+    root = Path.cwd()
+    trial_dir = root / 'data/research' / TRIAL
+    if args.approved_run:
+        if args.start or args.not_before or args.activate:
+            parser.error('Otomatik koşu tarih ve saatini onay dosyasından alır.')
+        activation = json.loads((trial_dir / 'activation.json').read_text())
+        args.start = date.fromisoformat(activation['start']).isoformat()
+        args.not_before = datetime.fromisoformat(activation['approved_at'])
+        if args.not_before.tzinfo is None or args.start < args.not_before.astimezone(calendar.IST).date().isoformat():
+            parser.error('Deney başlangıcı ileri seans onayından önce olamaz.')
+        args.activate = True
+    elif args.start is None:
+        parser.error('--start zorunlu.')
     not_before = args.not_before
     if args.activate and (not_before is None or not_before.tzinfo is None
                           or not_before > datetime.now(calendar.IST)):
         parser.error('İleri koşu için saat dilimli ve geçmişteki onay zamanı gerekli.')
-    root = Path.cwd()
     cfg = service.configuration(root)
     today = datetime.now(calendar.IST).date().isoformat()
+    if args.approved_run and args.end < args.start:
+        print(json.dumps({'trial': TRIAL, 'status': 'first_session_pending'}))
+        return
     if cfg['market'] != 'gold' or args.end < args.start or args.end > today:
         parser.error('Altın için geçerli ve geleceğe taşmayan tarih aralığı gerekli.')
     cfg['calendar'] = calendar.load(root)
     source_path = state_path(root, cfg) / 'events.jsonl'
     if not source_path.is_file():
         parser.error('Mühürlü kaynak defteri bulunamadı.')
-    path = root / 'data/research' / TRIAL / 'events.jsonl'
+    path = trial_dir / 'events.jsonl'
     if args.activate:
         with locked(path.with_suffix('.lock')):
-            if not path.exists() and args.start != today:
+            if not args.approved_run and not path.exists() and args.start != today:
                 parser.error('İlk ileri koşunun tarihi bugün olmalı.')
             source, trial = Ledger(source_path), Ledger(path)
             result = advance(source, trial, cfg, args.start, args.end, not_before=not_before)

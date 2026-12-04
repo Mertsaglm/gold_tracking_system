@@ -9,7 +9,8 @@ on:
   schedule:
     # Dış 15 dk tetikleyici aksarsa ilk taraf yedeği; GitHub cron zaman garantisi vermez.
     - cron: '17,47 6-19 * * 1-5'
-    - cron: '17 20 * * 1-5'
+    # 23.02 İstanbul: kapanış değerlemesi için gecikmeye 28 dakika pay.
+    - cron: '2 20 * * 1-5'
     # 00.07 İstanbul, önceki seansın geç kalmış kapanış özeti.
     - cron: '7 21 * * 1-5'
 
@@ -40,12 +41,12 @@ jobs:
           pip install --quiet -r requirements-runtime.txt
       - name: Planlı kapanış veya gecikmiş gün sonu özeti
         id: closing
-        if: github.event_name == 'schedule' && (github.event.schedule == '17 20 * * 1-5' || github.event.schedule == '7 21 * * 1-5')
+        if: github.event_name == 'schedule' && (github.event.schedule == '2 20 * * 1-5' || github.event.schedule == '7 21 * * 1-5')
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
         run: |
-          result=$(python -m scripts.gold_closing ${{ github.event.schedule == '17 20 * * 1-5' && '--primary' || '' }})
+          result=$(python -m scripts.gold_closing ${{ github.event.schedule == '2 20 * * 1-5' && '--primary' || '' }})
           echo "$result"
           echo "run_cycle=$(python -c 'import json,sys; print(str(json.load(sys.stdin)["run_cycle"]).lower())' <<< "$result")" >> "$GITHUB_OUTPUT"
       - name: Kapanmis altin barini tamamla
@@ -78,7 +79,7 @@ jobs:
             bash ops/push_retry.sh
           fi
       - name: Kisa Telegram ozeti
-        if: always() && steps.persist.outcome == 'success' && steps.cycle.outcome != 'skipped' && steps.cycle.outputs.skipped != 'true'
+        if: always() && steps.persist.outcome == 'success' && steps.cycle.outcome == 'success' && steps.cycle.outputs.skipped != 'true'
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}

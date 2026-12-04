@@ -4,6 +4,7 @@ from pathlib import Path
 import shutil
 
 import pytest
+import yaml
 
 from advisor import calendar, notifications
 from advisor.accounts import state_path
@@ -50,6 +51,14 @@ def test_delayed_friday_close_warns_once_without_new_quote_or_valuation(archived
     snapshot = {'market': 'gold', 'generated_at': '2026-11-20T18:26:00+03:00',
                 'monitoring': {'phase': 'protection'}, 'health': {'ledger_hash': before.root_hash}}
     (state / 'latest.json').write_text(json.dumps(snapshot))
+    # 3 Aralık üretimindeki 15 dakikalık gecikme artık pencereyi aşmıyor.
+    workflow = yaml.safe_load((Path(__file__).resolve().parents[1] / '.github/workflows/portfolio.yml').read_text())
+    schedule = workflow.get('on', workflow.get(True))['schedule']
+    assert any(slot['cron'] == '2 20 * * 1-5' for slot in schedule)
+    step = next(step for step in workflow['jobs']['portfolio']['steps'] if step.get('id') == 'closing')
+    assert "'2 20 * * 1-5'" in step['if'] and "'2 20 * * 1-5'" in step['run']
+    notify = next(step for step in workflow['jobs']['portfolio']['steps'] if 'python -m advisor notify' in step.get('run', ''))
+    assert "steps.cycle.outcome == 'success'" in notify['if']
     assert gold_closing.run(root, at('2026-11-20T23:17'), primary=True)['run_cycle']
     first = gold_closing.run(root, at('2026-11-21T00:07'), primary=False)
     assert first == {'run_cycle': False, 'sent': True, 'report_day': '2026-11-20'}
@@ -81,3 +90,7 @@ def test_existing_archived_close_can_be_delivered_after_midnight(archived_day):
     receipt = Ledger(state / 'events.jsonl').events[-1]['data']
     assert receipt['closing_complete'] is True
     assert receipt['snapshot_ledger_hash'] == ledger.root_hash
+    completed = Ledger(state / 'events.jsonl')
+    assert not gold_closing.run(root, at('2026-11-21T00:17'), primary=False)['sent']
+    assert Ledger(state / 'events.jsonl').events == completed.events
+    assert len(sent) == 1

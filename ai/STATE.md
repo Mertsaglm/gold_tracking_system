@@ -1,5 +1,12 @@
 # Mevcut durum
 
+## Son doğrulanmış üretim kesiti — 2026-12-03
+
+- 21.47 İstanbul görünümü 1/1 geçerli GRAM referans fiyatı ve 2 Aralık teorik analiz tarihi taşıyor. 23.33'teki telafi makbuzu eksik. [3 Aralık çevrimi](https://github.com/Mertsaglm/gold_tracking_system/actions/runs/47197049148)
+- 6 Kasım–3 Aralık takvimli 20 seansta tam SQL, bağlı mühürlü defter ve tam kapanış makbuzu birlikte **0/20**. Teorik kaynak günü SQL'de 20/20 mevcut. Son beş seansta 172/172 geçerli fiyatlı çevrim var. Eski katı ölçümde 139/172. Fark 33 kez eski veri engeli koduna düşen banka makası.
+- Ortak T0 27 Kasım. Beş aktif defter her biri 50.000 TL ilk ve 5.000 TL Aralık katkısını kaydetti. Dört çekirdek kolun ilk dolumu 27 Kasım 10.16 İstanbul. Kontrol kolunda dolum 0. 3 Aralık'ta pasif −%6,09, kalan çekirdek kollar −%4,87 katkı hariç getiri. Beş seans üstünlük kararı için yetersiz.
+- [Kapanış PR #3](https://github.com/Mertsaglm/gold_tracking_system/pull/3) 12 hedefli yerel testle incelemede. Bu paket için yayın ve ilk canlı tam kapanış açık.
+
 ## Devir kontrolü — 2026-11-26
 
 26 Kasım 13.25 İstanbul kesitinde üretim arşivleri, kotasyonlar ve defterler doğrulandı.
@@ -77,13 +84,9 @@ Bu ölçümden model terfisi veya canlı varsayım değişikliği çıkmadı.
 
 ## Sıradaki 3 İş
 
-1. 27 Kasım ortak T0 açılışını ve bağımsız momentum kolunu takip et.
-   DoD: Her piyasada 5 sözleşme ve 50.000 TL ilk katkı, ilk dolumun uygun farklı kotasyonu ve canlı defter zinciri doğrulanır. Telegram teslimi ayrıca izlenir.
-2. Yerel ölçüm paketini yayın ve canlı kabul açısından takip et.
-   DoD: Eş pasif maruziyet, nakit, stop ve örneklem paydası haftalık görünür.
-3. Altın katkı zamanlamasını ayrı ileri portföy olarak takip et.
-   DoD: Ayrı kimlik, eş katkı ve ilk uygun kotasyon. Gram, net değer,
-   bekleme süresi ve kaçan fiyat hareketi aynı gözlemde karşılaştırılır.
+1. Kapanış PR'ının CI ve diff incelemesini takip et. DoD: Onaylı yayından sonra ilk üç seansın SQL, defter ve tam kapanış makbuzu kaydedilir.
+2. Ortak T0'ı ve bağımsız ileri deneyleri ayrı takip et. DoD: Aynı seans ve katkı kesitinde net performans, düşüş, dolumlar ve işleyen veri kapsamı görünür.
+3. Vadesi dolan BIST mühürlerini ve veri kalitesi işlerini izle. DoD: Ölçümde beklenen ve gerçekleşen N, sabit vade, maliyet ve tekrar üretilebilir çıktı kaydedilir.
 
 ## TAKVİM
 

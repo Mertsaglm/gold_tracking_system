@@ -1,7 +1,7 @@
 -- Altin DB dump (deterministik, diff'lenebilir). Sema koddan gelir.
 -- Restore: python -m src.restore_db
 
--- ticks: 8733 satır
+-- ticks: 8751 satır
 INSERT OR IGNORE INTO ticks(ts_utc, source, symbol, buying, selling, raw) VALUES('2026-07-07T15:32:13.113034+00:00', 'yfinance', 'ons_usd', NULL, 4156.60009765625, '');
 INSERT OR IGNORE INTO ticks(ts_utc, source, symbol, buying, selling, raw) VALUES('2026-07-07T15:32:13.113034+00:00', 'yfinance', 'usdtry', NULL, 46.83599853515625, '');
 INSERT OR IGNORE INTO ticks(ts_utc, source, symbol, buying, selling, raw) VALUES('2026-07-07T15:32:14.732494+00:00', 'truncgil', 'ceyrek', 10018.75, 10249.98, '');
@@ -8735,8 +8735,26 @@ INSERT OR IGNORE INTO ticks(ts_utc, source, symbol, buying, selling, raw) VALUES
 INSERT OR IGNORE INTO ticks(ts_utc, source, symbol, buying, selling, raw) VALUES('2026-12-05T18:40:56.835852+00:00', 'gh_actions', 'ons_usd', NULL, 3787.57, '');
 INSERT OR IGNORE INTO ticks(ts_utc, source, symbol, buying, selling, raw) VALUES('2026-12-05T18:40:56.835852+00:00', 'gh_actions', 'usd', 50.9806, 50.9868, '');
 INSERT OR IGNORE INTO ticks(ts_utc, source, symbol, buying, selling, raw) VALUES('2026-12-05T18:40:56.835852+00:00', 'gh_actions', 'usdtry', NULL, 50.98379898071289, '');
+INSERT OR IGNORE INTO ticks(ts_utc, source, symbol, buying, selling, raw) VALUES('2026-12-06T00:36:03.406424+00:00', 'gh_actions', 'ceyrek', 10230.0, 10414.0, '');
+INSERT OR IGNORE INTO ticks(ts_utc, source, symbol, buying, selling, raw) VALUES('2026-12-06T00:36:03.406424+00:00', 'gh_actions', 'gram_altin', 6207.42, 6208.45, '');
+INSERT OR IGNORE INTO ticks(ts_utc, source, symbol, buying, selling, raw) VALUES('2026-12-06T00:36:03.406424+00:00', 'gh_actions', 'gram_has_altin', 6176.38, 6177.41, '');
+INSERT OR IGNORE INTO ticks(ts_utc, source, symbol, buying, selling, raw) VALUES('2026-12-06T00:36:03.406424+00:00', 'gh_actions', 'ons_usd', NULL, 3787.57, '');
+INSERT OR IGNORE INTO ticks(ts_utc, source, symbol, buying, selling, raw) VALUES('2026-12-06T00:36:03.406424+00:00', 'gh_actions', 'usd', 50.9806, 50.9868, '');
+INSERT OR IGNORE INTO ticks(ts_utc, source, symbol, buying, selling, raw) VALUES('2026-12-06T00:36:03.406424+00:00', 'gh_actions', 'usdtry', NULL, 50.98379898071289, '');
+INSERT OR IGNORE INTO ticks(ts_utc, source, symbol, buying, selling, raw) VALUES('2026-12-06T08:14:17.077450+00:00', 'gh_actions', 'ceyrek', 10230.0, 10414.0, '');
+INSERT OR IGNORE INTO ticks(ts_utc, source, symbol, buying, selling, raw) VALUES('2026-12-06T08:14:17.077450+00:00', 'gh_actions', 'gram_altin', 6207.42, 6208.45, '');
+INSERT OR IGNORE INTO ticks(ts_utc, source, symbol, buying, selling, raw) VALUES('2026-12-06T08:14:17.077450+00:00', 'gh_actions', 'gram_has_altin', 6176.38, 6177.41, '');
+INSERT OR IGNORE INTO ticks(ts_utc, source, symbol, buying, selling, raw) VALUES('2026-12-06T08:14:17.077450+00:00', 'gh_actions', 'ons_usd', NULL, 3787.57, '');
+INSERT OR IGNORE INTO ticks(ts_utc, source, symbol, buying, selling, raw) VALUES('2026-12-06T08:14:17.077450+00:00', 'gh_actions', 'usd', 50.9806, 50.9868, '');
+INSERT OR IGNORE INTO ticks(ts_utc, source, symbol, buying, selling, raw) VALUES('2026-12-06T08:14:17.077450+00:00', 'gh_actions', 'usdtry', NULL, 50.98379898071289, '');
+INSERT OR IGNORE INTO ticks(ts_utc, source, symbol, buying, selling, raw) VALUES('2026-12-06T17:15:19.301579+00:00', 'gh_actions', 'ceyrek', 10230.0, 10414.0, '');
+INSERT OR IGNORE INTO ticks(ts_utc, source, symbol, buying, selling, raw) VALUES('2026-12-06T17:15:19.301579+00:00', 'gh_actions', 'gram_altin', 6207.42, 6208.45, '');
+INSERT OR IGNORE INTO ticks(ts_utc, source, symbol, buying, selling, raw) VALUES('2026-12-06T17:15:19.301579+00:00', 'gh_actions', 'gram_has_altin', 6176.38, 6177.41, '');
+INSERT OR IGNORE INTO ticks(ts_utc, source, symbol, buying, selling, raw) VALUES('2026-12-06T17:15:19.301579+00:00', 'gh_actions', 'ons_usd', NULL, 3787.57, '');
+INSERT OR IGNORE INTO ticks(ts_utc, source, symbol, buying, selling, raw) VALUES('2026-12-06T17:15:19.301579+00:00', 'gh_actions', 'usd', 50.9806, 50.9868, '');
+INSERT OR IGNORE INTO ticks(ts_utc, source, symbol, buying, selling, raw) VALUES('2026-12-06T17:15:19.301579+00:00', 'gh_actions', 'usdtry', NULL, 50.968101501464844, '');
 
--- ohlc_1m: 8733 satır
+-- ohlc_1m: 8751 satır
 INSERT OR IGNORE INTO ohlc_1m(minute_utc, symbol, o, h, l, c, n) VALUES('2026-07-07T15:32', 'ceyrek', 10249.98, 10249.98, 10249.98, 10249.98, 1);
 INSERT OR IGNORE INTO ohlc_1m(minute_utc, symbol, o, h, l, c, n) VALUES('2026-07-07T15:32', 'cumhuriyet', 42239.0, 42239.0, 42239.0, 42239.0, 1);
 INSERT OR IGNORE INTO ohlc_1m(minute_utc, symbol, o, h, l, c, n) VALUES('2026-07-07T15:32', 'gram_altin', 6238.75, 6238.75, 6238.75, 6238.75, 1);
@@ -17470,8 +17488,26 @@ INSERT OR IGNORE INTO ohlc_1m(minute_utc, symbol, o, h, l, c, n) VALUES('2026-12
 INSERT OR IGNORE INTO ohlc_1m(minute_utc, symbol, o, h, l, c, n) VALUES('2026-12-05T18:40', 'ons_usd', 3787.57, 3787.57, 3787.57, 3787.57, 1);
 INSERT OR IGNORE INTO ohlc_1m(minute_utc, symbol, o, h, l, c, n) VALUES('2026-12-05T18:40', 'usd', 50.9868, 50.9868, 50.9868, 50.9868, 1);
 INSERT OR IGNORE INTO ohlc_1m(minute_utc, symbol, o, h, l, c, n) VALUES('2026-12-05T18:40', 'usdtry', 50.98379898071289, 50.98379898071289, 50.98379898071289, 50.98379898071289, 1);
+INSERT OR IGNORE INTO ohlc_1m(minute_utc, symbol, o, h, l, c, n) VALUES('2026-12-06T00:36', 'ceyrek', 10414.0, 10414.0, 10414.0, 10414.0, 1);
+INSERT OR IGNORE INTO ohlc_1m(minute_utc, symbol, o, h, l, c, n) VALUES('2026-12-06T00:36', 'gram_altin', 6208.45, 6208.45, 6208.45, 6208.45, 1);
+INSERT OR IGNORE INTO ohlc_1m(minute_utc, symbol, o, h, l, c, n) VALUES('2026-12-06T00:36', 'gram_has_altin', 6177.41, 6177.41, 6177.41, 6177.41, 1);
+INSERT OR IGNORE INTO ohlc_1m(minute_utc, symbol, o, h, l, c, n) VALUES('2026-12-06T00:36', 'ons_usd', 3787.57, 3787.57, 3787.57, 3787.57, 1);
+INSERT OR IGNORE INTO ohlc_1m(minute_utc, symbol, o, h, l, c, n) VALUES('2026-12-06T00:36', 'usd', 50.9868, 50.9868, 50.9868, 50.9868, 1);
+INSERT OR IGNORE INTO ohlc_1m(minute_utc, symbol, o, h, l, c, n) VALUES('2026-12-06T00:36', 'usdtry', 50.98379898071289, 50.98379898071289, 50.98379898071289, 50.98379898071289, 1);
+INSERT OR IGNORE INTO ohlc_1m(minute_utc, symbol, o, h, l, c, n) VALUES('2026-12-06T08:14', 'ceyrek', 10414.0, 10414.0, 10414.0, 10414.0, 1);
+INSERT OR IGNORE INTO ohlc_1m(minute_utc, symbol, o, h, l, c, n) VALUES('2026-12-06T08:14', 'gram_altin', 6208.45, 6208.45, 6208.45, 6208.45, 1);
+INSERT OR IGNORE INTO ohlc_1m(minute_utc, symbol, o, h, l, c, n) VALUES('2026-12-06T08:14', 'gram_has_altin', 6177.41, 6177.41, 6177.41, 6177.41, 1);
+INSERT OR IGNORE INTO ohlc_1m(minute_utc, symbol, o, h, l, c, n) VALUES('2026-12-06T08:14', 'ons_usd', 3787.57, 3787.57, 3787.57, 3787.57, 1);
+INSERT OR IGNORE INTO ohlc_1m(minute_utc, symbol, o, h, l, c, n) VALUES('2026-12-06T08:14', 'usd', 50.9868, 50.9868, 50.9868, 50.9868, 1);
+INSERT OR IGNORE INTO ohlc_1m(minute_utc, symbol, o, h, l, c, n) VALUES('2026-12-06T08:14', 'usdtry', 50.98379898071289, 50.98379898071289, 50.98379898071289, 50.98379898071289, 1);
+INSERT OR IGNORE INTO ohlc_1m(minute_utc, symbol, o, h, l, c, n) VALUES('2026-12-06T17:15', 'ceyrek', 10414.0, 10414.0, 10414.0, 10414.0, 1);
+INSERT OR IGNORE INTO ohlc_1m(minute_utc, symbol, o, h, l, c, n) VALUES('2026-12-06T17:15', 'gram_altin', 6208.45, 6208.45, 6208.45, 6208.45, 1);
+INSERT OR IGNORE INTO ohlc_1m(minute_utc, symbol, o, h, l, c, n) VALUES('2026-12-06T17:15', 'gram_has_altin', 6177.41, 6177.41, 6177.41, 6177.41, 1);
+INSERT OR IGNORE INTO ohlc_1m(minute_utc, symbol, o, h, l, c, n) VALUES('2026-12-06T17:15', 'ons_usd', 3787.57, 3787.57, 3787.57, 3787.57, 1);
+INSERT OR IGNORE INTO ohlc_1m(minute_utc, symbol, o, h, l, c, n) VALUES('2026-12-06T17:15', 'usd', 50.9868, 50.9868, 50.9868, 50.9868, 1);
+INSERT OR IGNORE INTO ohlc_1m(minute_utc, symbol, o, h, l, c, n) VALUES('2026-12-06T17:15', 'usdtry', 50.968101501464844, 50.968101501464844, 50.968101501464844, 50.968101501464844, 1);
 
--- prim_history: 1429 satır
+-- prim_history: 1432 satır
 INSERT OR IGNORE INTO prim_history(ts_utc, ons_usd, usdtry, theoretical, market_has, gram_retail, prim_pct, prim_pct_naive, spread_pct, quarter_prim_pct, indicative, weekend, holiday, reason) VALUES('2026-07-07T15:32:14.732494+00:00', 4156.60009765625, 46.83599853515625, 6259.05963300728, 6207.56, 6238.75, -0.8228014434579878, -0.32448377548884855, 0.015466209554251539, -0.0759368583472031, 0, 0, 0, 'tum_bacaklar_taze');
 INSERT OR IGNORE INTO prim_history(ts_utc, ons_usd, usdtry, theoretical, market_has, gram_retail, prim_pct, prim_pct_naive, spread_pct, quarter_prim_pct, indicative, weekend, holiday, reason) VALUES('2026-07-07T15:33:15.000223+00:00', 4156.60009765625, 46.83599853515625, 6259.05963300728, 6207.56, 6238.75, -0.8228014434579878, -0.32448377548884855, 0.015466209554251539, -0.0759368583472031, 0, 0, 0, 'tum_bacaklar_taze');
 INSERT OR IGNORE INTO prim_history(ts_utc, ons_usd, usdtry, theoretical, market_has, gram_retail, prim_pct, prim_pct_naive, spread_pct, quarter_prim_pct, indicative, weekend, holiday, reason) VALUES('2026-07-07T15:34:15.266399+00:00', 4156.60009765625, 46.83599853515625, 6259.05963300728, 6207.56, 6238.75, -0.8228014434579878, -0.32448377548884855, 0.015466209554251539, -0.0759368583472031, 0, 0, 0, 'tum_bacaklar_taze');
@@ -18901,8 +18937,11 @@ INSERT OR IGNORE INTO prim_history(ts_utc, ons_usd, usdtry, theoretical, market_
 INSERT OR IGNORE INTO prim_history(ts_utc, ons_usd, usdtry, theoretical, market_has, gram_retail, prim_pct, prim_pct_naive, spread_pct, quarter_prim_pct, indicative, weekend, holiday, reason) VALUES('2026-12-05T01:37:02.889655+00:00', 3787.57, 50.98379898071289, 6208.460512214465, 6177.41, 6208.45, -0.5001322333189728, -0.00016932079127673916, 0.016675044662403122, 2.018548380754881, 1, 1, 0, 'gh_actions_import_weekend');
 INSERT OR IGNORE INTO prim_history(ts_utc, ons_usd, usdtry, theoretical, market_has, gram_retail, prim_pct, prim_pct_naive, spread_pct, quarter_prim_pct, indicative, weekend, holiday, reason) VALUES('2026-12-05T09:48:27.229839+00:00', 3787.57, 50.98379898071289, 6208.460512214465, 6177.41, 6208.45, -0.5001322333189728, -0.00016932079127673916, 0.016675044662403122, 2.018548380754881, 1, 1, 0, 'gh_actions_import_weekend');
 INSERT OR IGNORE INTO prim_history(ts_utc, ons_usd, usdtry, theoretical, market_has, gram_retail, prim_pct, prim_pct_naive, spread_pct, quarter_prim_pct, indicative, weekend, holiday, reason) VALUES('2026-12-05T18:40:56.835852+00:00', 3787.57, 50.98379898071289, 6208.460512214465, 6177.41, 6208.45, -0.5001322333189728, -0.00016932079127673916, 0.016675044662403122, 2.018548380754881, 1, 1, 0, 'gh_actions_import_weekend');
+INSERT OR IGNORE INTO prim_history(ts_utc, ons_usd, usdtry, theoretical, market_has, gram_retail, prim_pct, prim_pct_naive, spread_pct, quarter_prim_pct, indicative, weekend, holiday, reason) VALUES('2026-12-06T00:36:03.406424+00:00', 3787.57, 50.98379898071289, 6208.460512214465, 6177.41, 6208.45, -0.5001322333189728, -0.00016932079127673916, 0.016675044662403122, 2.018548380754881, 1, 1, 0, 'gh_actions_import_weekend');
+INSERT OR IGNORE INTO prim_history(ts_utc, ons_usd, usdtry, theoretical, market_has, gram_retail, prim_pct, prim_pct_naive, spread_pct, quarter_prim_pct, indicative, weekend, holiday, reason) VALUES('2026-12-06T08:14:17.077450+00:00', 3787.57, 50.98379898071289, 6208.460512214465, 6177.41, 6208.45, -0.5001322333189728, -0.00016932079127673916, 0.016675044662403122, 2.018548380754881, 1, 1, 0, 'gh_actions_import_weekend');
+INSERT OR IGNORE INTO prim_history(ts_utc, ons_usd, usdtry, theoretical, market_has, gram_retail, prim_pct, prim_pct_naive, spread_pct, quarter_prim_pct, indicative, weekend, holiday, reason) VALUES('2026-12-06T17:15:19.301579+00:00', 3787.57, 50.968101501464844, 6206.548979884564, 6177.41, 6208.45, -0.4694876328053432, 0.03062926147199274, 0.016675044662403122, 2.018548380754881, 1, 1, 0, 'gh_actions_import_weekend');
 
--- weekend_expectation: 506 satır
+-- weekend_expectation: 509 satır
 INSERT OR IGNORE INTO weekend_expectation(ts_utc, weekend_gram, frozen_theoretical, expectation_pct, reconciled) VALUES('2026-07-10T21:08:11.051093+00:00', 6194.42, 6233.111111837655, -0.6207351536566375, 1);
 INSERT OR IGNORE INTO weekend_expectation(ts_utc, weekend_gram, frozen_theoretical, expectation_pct, reconciled) VALUES('2026-07-10T22:16:57.166976+00:00', 6194.42, 6236.132384482312, -0.668882280082872, 1);
 INSERT OR IGNORE INTO weekend_expectation(ts_utc, weekend_gram, frozen_theoretical, expectation_pct, reconciled) VALUES('2026-07-10T23:30:21.950232+00:00', 6194.42, 6236.132384482312, -0.668882280082872, 1);
@@ -19409,6 +19448,9 @@ INSERT OR IGNORE INTO weekend_expectation(ts_utc, weekend_gram, frozen_theoretic
 INSERT OR IGNORE INTO weekend_expectation(ts_utc, weekend_gram, frozen_theoretical, expectation_pct, reconciled) VALUES('2026-12-05T01:37:02.889655+00:00', 6177.41, 6208.460512214465, -0.5001322333189728, 0);
 INSERT OR IGNORE INTO weekend_expectation(ts_utc, weekend_gram, frozen_theoretical, expectation_pct, reconciled) VALUES('2026-12-05T09:48:27.229839+00:00', 6177.41, 6208.460512214465, -0.5001322333189728, 0);
 INSERT OR IGNORE INTO weekend_expectation(ts_utc, weekend_gram, frozen_theoretical, expectation_pct, reconciled) VALUES('2026-12-05T18:40:56.835852+00:00', 6177.41, 6208.460512214465, -0.5001322333189728, 0);
+INSERT OR IGNORE INTO weekend_expectation(ts_utc, weekend_gram, frozen_theoretical, expectation_pct, reconciled) VALUES('2026-12-06T00:36:03.406424+00:00', 6177.41, 6208.460512214465, -0.5001322333189728, 0);
+INSERT OR IGNORE INTO weekend_expectation(ts_utc, weekend_gram, frozen_theoretical, expectation_pct, reconciled) VALUES('2026-12-06T08:14:17.077450+00:00', 6177.41, 6208.460512214465, -0.5001322333189728, 0);
+INSERT OR IGNORE INTO weekend_expectation(ts_utc, weekend_gram, frozen_theoretical, expectation_pct, reconciled) VALUES('2026-12-06T17:15:19.301579+00:00', 6177.41, 6206.548979884564, -0.4694876328053432, 0);
 
 -- evds_daily: 8115 satır
 INSERT OR IGNORE INTO evds_daily(date, series_code, value) VALUES('2015-01-02', 'TP.APIFON4', 8.52);
@@ -27527,7 +27569,7 @@ INSERT OR IGNORE INTO evds_daily(date, series_code, value) VALUES('2026-11-13', 
 INSERT OR IGNORE INTO evds_daily(date, series_code, value) VALUES('2026-11-20', 'TP.TRY.MT06', 41.62);
 INSERT OR IGNORE INTO evds_daily(date, series_code, value) VALUES('2026-11-27', 'TP.TRY.MT06', 42.35);
 
--- reports: 149 satır
+-- reports: 150 satır
 INSERT OR IGNORE INTO reports(date, path, created_utc) VALUES('2026-07-07', '/home/runner/work/gold_tracking_system/gold_tracking_system/reports/rapor_2026-07-07.md', '2026-07-07T19:46:55.489031+00:00');
 INSERT OR IGNORE INTO reports(date, path, created_utc) VALUES('2026-07-08', '/home/runner/work/gold_tracking_system/gold_tracking_system/reports/rapor_2026-07-08.md', '2026-07-08T17:12:08.677798+00:00');
 INSERT OR IGNORE INTO reports(date, path, created_utc) VALUES('2026-07-09', '/home/runner/work/gold_tracking_system/gold_tracking_system/reports/rapor_2026-07-09.md', '2026-07-09T17:33:18.203551+00:00');
@@ -27677,6 +27719,7 @@ INSERT OR IGNORE INTO reports(date, path, created_utc) VALUES('2026-12-02', '/ho
 INSERT OR IGNORE INTO reports(date, path, created_utc) VALUES('2026-12-03', '/home/runner/work/gold_tracking_system/gold_tracking_system/reports/rapor_2026-12-03.md', '2026-12-03T17:28:35.930517+00:00');
 INSERT OR IGNORE INTO reports(date, path, created_utc) VALUES('2026-12-04', '/home/runner/work/gold_tracking_system/gold_tracking_system/reports/rapor_2026-12-04.md', '2026-12-04T22:43:49.380440+00:00');
 INSERT OR IGNORE INTO reports(date, path, created_utc) VALUES('2026-12-05', '/home/runner/work/gold_tracking_system/gold_tracking_system/reports/rapor_2026-12-05.md', '2026-12-05T22:28:56.640527+00:00');
+INSERT OR IGNORE INTO reports(date, path, created_utc) VALUES('2026-12-06', '/home/runner/work/gold_tracking_system/gold_tracking_system/reports/rapor_2026-12-06.md', '2026-12-06T17:17:40.364660+00:00');
 
 -- history_daily: 2654 satır
 INSERT OR IGNORE INTO history_daily(date, ons_usd, usdtry, gram_teorik, ons_source) VALUES('2016-01-04', 1075.0999755859375, 2.9233, 101.04464458553299, 'GC=F');
@@ -33227,7 +33270,7 @@ INSERT OR IGNORE INTO ohlc_daily(date, symbol, o, h, l, c, v, source) VALUES('20
 INSERT OR IGNORE INTO ohlc_daily(date, symbol, o, h, l, c, v, source) VALUES('2026-12-01', 'GC=F', 3653.0, 3704.199951171875, 3613.10009765625, 3627.699951171875, 144623.0, 'yfinance');
 INSERT OR IGNORE INTO ohlc_daily(date, symbol, o, h, l, c, v, source) VALUES('2026-12-02', 'GC=F', 3633.0, 3706.0, 3594.800048828125, 3679.5, 131884.0, 'yfinance');
 INSERT OR IGNORE INTO ohlc_daily(date, symbol, o, h, l, c, v, source) VALUES('2026-12-03', 'GC=F', 3687.10009765625, 3803.60009765625, 3662.89990234375, 3770.89990234375, 217253.0, 'yfinance');
-INSERT OR IGNORE INTO ohlc_daily(date, symbol, o, h, l, c, v, source) VALUES('2026-12-04', 'GC=F', 3759.10009765625, 3821.800048828125, 3653.60009765625, 3783.300048828125, 217253.0, 'yfinance');
+INSERT OR IGNORE INTO ohlc_daily(date, symbol, o, h, l, c, v, source) VALUES('2026-12-04', 'GC=F', 3759.10009765625, 3821.800048828125, 3653.60009765625, 3783.300048828125, 191479.0, 'yfinance');
 INSERT OR IGNORE INTO ohlc_daily(date, symbol, o, h, l, c, v, source) VALUES('2016-01-01', 'TRY=X', 2.911900043487549, 2.911900043487549, 2.911900043487549, 2.911900043487549, 0.0, 'yfinance');
 INSERT OR IGNORE INTO ohlc_daily(date, symbol, o, h, l, c, v, source) VALUES('2016-01-04', 'TRY=X', 2.9164600372314453, 2.973870038986206, 2.913789987564087, 2.9161500930786133, 0.0, 'yfinance');
 INSERT OR IGNORE INTO ohlc_daily(date, symbol, o, h, l, c, v, source) VALUES('2016-01-05', 'TRY=X', 2.964240074157715, 2.9904301166534424, 2.9565000534057617, 2.964319944381714, 0.0, 'yfinance');

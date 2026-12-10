@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import copy
 import json
+from math import isclose, isfinite
 import os
 import shutil
 import tempfile
@@ -12,11 +13,32 @@ from pathlib import Path
 from advisor.calendar import load, previous_analysis_session
 from advisor.service import configuration
 
-from . import db, dbdump, evds_job, history, util
+from . import calc, db, dbdump, evds_job, history, util
 from .sources import evds
 
 
-def refresh(root: Path = util.ROOT, now: datetime | None = None) -> dict:
+def closed_prices(con, day, troy):
+    """Verilen seansın teorik gramını ve iki kaynak bacağını doğrula."""
+    row = con.execute(
+        'SELECT ons_usd,usdtry,gram_teorik,ons_source FROM history_daily WHERE date=?',
+        (day,),
+    ).fetchone()
+    if not row or not row['ons_source']:
+        return None
+    ons, usd, gram = (row[key] for key in ('ons_usd', 'usdtry', 'gram_teorik'))
+    if not all(isinstance(value, (int, float)) and isfinite(value) and value > 0
+               for value in (ons, usd, gram)):
+        return None
+    if not isclose(gram, calc.theoretical_gram(ons, usd, troy), rel_tol=1e-9):
+        return None
+    prior = con.execute('SELECT ons_source FROM history_daily WHERE date<? ORDER BY date DESC LIMIT 1',
+                        (day,)).fetchone()
+    if prior and prior['ons_source'] and row['ons_source'] != prior['ons_source']:
+        return None
+    return row
+
+
+def refresh(root: Path = util.ROOT, now: datetime | None = None, *, report_day: str | None = None) -> dict:
     root = Path(root).resolve()
     now = now or datetime.now(timezone.utc)
     if now.tzinfo is None:
@@ -25,6 +47,8 @@ def refresh(root: Path = util.ROOT, now: datetime | None = None) -> dict:
     advisor_cfg['calendar'] = load(root)
     expected = previous_analysis_session(now, advisor_cfg)
     expected_day = expected.isoformat()
+    if report_day and report_day != expected_day:
+        raise ValueError('Altın SQL telafisi son tamamlanmış kaynak seansına ait olmalı: ' + expected_day)
     source = root / 'data/altin.sql'
     if not source.is_file():
         raise FileNotFoundError('Altın SQL arşivi eksik.')
@@ -34,7 +58,7 @@ def refresh(root: Path = util.ROOT, now: datetime | None = None) -> dict:
         dbdump.restore(cfg, str(source))
         con = db.connect(cfg)
         try:
-            ready = con.execute('SELECT date FROM history_daily WHERE date=?', (expected_day,)).fetchone()
+            ready = closed_prices(con, expected_day, cfg['instruments']['troy_ounce_gram'])
             if ready:
                 return {'status': 'already_current', 'expected': expected_day, 'last': expected_day}
             latest = con.execute('SELECT date,ons_source FROM history_daily WHERE date<? ORDER BY date DESC LIMIT 1',
@@ -57,12 +81,9 @@ def refresh(root: Path = util.ROOT, now: datetime | None = None) -> dict:
         result = history.update_recent(cfg)
         con = db.connect(cfg)
         try:
-            last = con.execute('SELECT date,ons_source FROM history_daily WHERE date=?', (expected_day,)).fetchone()
-            last_day = last['date'] if last else None
-            if last_day is None:
-                raise ValueError('Beklenen altın kapanışı henüz alınamadı: ' + expected_day)
-            if latest and latest['ons_source'] and last['ons_source'] != latest['ons_source']:
-                raise ValueError('Ons kaynak sürekliliği bozuldu.')
+            last = closed_prices(con, expected_day, cfg['instruments']['troy_ounce_gram'])
+            if last is None:
+                raise ValueError('Beklenen altın kapanışı henüz alınamadı veya doğrulanamadı: ' + expected_day)
         finally:
             con.close()
         staged = Path(temp) / 'altin.sql'
@@ -83,7 +104,7 @@ def refresh(root: Path = util.ROOT, now: datetime | None = None) -> dict:
             os.replace(pending, source)
         finally:
             pending.unlink(missing_ok=True)
-        return {'status': 'updated', 'expected': expected_day, 'last': last_day,
+        return {'status': 'updated', 'expected': expected_day, 'last': expected_day,
                 'ons_source': result.get('ons_source')}
 
 

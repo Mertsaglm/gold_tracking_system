@@ -76,6 +76,7 @@ def _closing_complete(snapshot):
     return (expected > 0 and health.get('quote_coverage') == expected
             and snapshot['analysis_date'] == health.get('expected_analysis_date')
             and not health.get('errors') and not health.get('analysis_issues')
+            and not health.get('closing_sql_missing')
             and snapshot['strategy'].get('valuation_complete') is not False)
 
 
@@ -112,6 +113,8 @@ def _closing_summary(snapshot, ledger, day, url, limit, *, missed_cycle=False):
         observation_day = datetime.fromisoformat(snapshot['generated_at']).astimezone(IST).date().isoformat()
         if observation_day != day:
             lines.append(f'Fiyat gözleminin tarihi {observation_day}.')
+    if health.get('closing_sql_missing'):
+        lines.append('Beklenen SQL kapanışı doğrulanamadı.')
     if missed_cycle:
         lines.append('Kapanış çevrimi zamanında kaydedilmedi. Gün içi işlemler arşivden sayıldı.')
     for book, label in (('strategy', 'Strateji'), ('benchmark', 'Pasif')):
@@ -210,6 +213,45 @@ def publish(root, cfg, snapshot, ledger, now):
     return _send(text, ledger, now, event_key, snapshot, report_data)
 
 
+def archived_close(cfg, ledger, snapshot, report_day, now):
+    """Seansın değerleme kaydı ile aynı çevrimin mühürlü kotasyonunu eşleştir."""
+    from .calendar import phase, previous_analysis_session
+    from .marketdata import price_problem
+
+    if not snapshot or snapshot.get('market') != cfg['market']:
+        return None
+    at = datetime.fromisoformat(snapshot['generated_at'])
+    if (at.tzinfo is None or at > now or at.astimezone(IST).date().isoformat() != report_day
+            or closing_day(snapshot, at) != report_day
+            or (cfg['market'] == 'gold' and (phase(at, cfg) != 'valuation'
+                or snapshot['analysis_date'] != previous_analysis_session(at, cfg).isoformat()))
+            or not _closing_complete(snapshot)):
+        return None
+    quotes = snapshot.get('quotes', {})
+    expected = snapshot['health']['expected_quotes']
+    if (len(quotes) != expected or (cfg['market'] == 'gold' and set(quotes) != {'GRAM'})
+            or any(price_problem(quote, cfg, at) for quote in quotes.values())):
+        return None
+    seal = snapshot['health'].get('ledger_hash')
+    prefix = []
+    for event in ledger.events:
+        prefix.append(event)
+        if event['hash'] == seal:
+            break
+    else:
+        return None
+    check = next((event['data'] for event in reversed(prefix)
+                  if event['kind'] == 'session_check' and event['at'] == snapshot['generated_at']), {})
+    if (check.get('phase') != 'valuation' or check.get('expected_quotes') != expected
+            or check.get('valid_quotes') != expected or check.get('errors') or check.get('analysis_issues')):
+        return None
+    # Aynı kotasyon tekrar okunmuşsa quote_snapshot olay anahtarı zaten vardır.
+    if not any(event['kind'] == 'quote_snapshot' and event['data'].get('quotes') == quotes
+               for event in reversed(prefix)):
+        return None
+    return snapshot
+
+
 def recover_closing(cfg, ledger, now, report_day, snapshot=None):
     """Daha önce kaydedilmiş kapanışı veya eksik kapanış özetini teslim et."""
     if not cfg['telegram']['enabled']:
@@ -260,9 +302,12 @@ def _send(text, ledger, now, event_key, snapshot, report_data):
     receipt = digest({'state': event_key, 'snapshot_at': snapshot['generated_at'],
                       'previous_receipt': next((e['key'] for e in reversed(ledger.events) if e['kind']=='notification'), None)})
     result = response.get('result', {})
+    message_id = result.get('message_id')
+    if report_data.get('late_recovery') and (type(message_id) is not int or message_id <= 0):
+        raise RuntimeError('Kapanış teslimi için Telegram mesaj kimliği alınamadı.')
     ledger.add("notification", "telegram:" + receipt, now.isoformat(), text=text, **report_data,
                state_key=event_key, snapshot_at=snapshot['generated_at'],
                snapshot_ledger_hash=snapshot.get('health', {}).get('ledger_hash'),
-               message_id=result.get('message_id'), telegram_date=result.get('date'))
+               message_id=message_id, telegram_date=result.get('date'))
     ledger.save()
     return True

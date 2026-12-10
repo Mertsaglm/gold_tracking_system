@@ -5,7 +5,12 @@ on:
     workflows: ['Gunluk otonom rapor']
     types: [completed]
     branches: [main]
-  workflow_dispatch: {}
+  workflow_dispatch:
+    inputs:
+      report_day:
+        description: 'Arşiv teslimine ait İstanbul seansı (YYYY-MM-DD)'
+        type: string
+        required: false
   schedule:
     # Dış 15 dk tetikleyici aksarsa ilk taraf yedeği; GitHub cron zaman garantisi vermez.
     - cron: '17,47 6-19 * * 1-5'
@@ -13,6 +18,7 @@ on:
     - cron: '2 20 * * 1-5'
     # 00.07 İstanbul, önceki seansın geç kalmış kapanış özeti.
     - cron: '7 21 * * 1-5'
+    - cron: '0 4 * * 2-6'  # 07.00 İstanbul, yalnız aynı seansın arşivi.
 
 permissions:
   contents: write
@@ -39,16 +45,13 @@ jobs:
       - name: Bagimliliklar
         run: |
           pip install --quiet -r requirements-runtime.txt
-      - name: Planlı kapanış veya gecikmiş gün sonu özeti
+      - name: Planlı kapanış veya gecikmiş gün sonu hazırlığı
         id: closing
-        if: github.event_name == 'schedule' && (github.event.schedule == '2 20 * * 1-5' || github.event.schedule == '7 21 * * 1-5')
+        if: inputs.report_day != '' || (github.event_name == 'schedule' && (github.event.schedule == '2 20 * * 1-5' || github.event.schedule == '7 21 * * 1-5' || github.event.schedule == '0 4 * * 2-6'))
         env:
-          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
-          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
-        run: |
-          result=$(python -m scripts.gold_closing ${{ github.event.schedule == '2 20 * * 1-5' && '--primary' || '' }})
-          echo "$result"
-          echo "run_cycle=$(python -c 'import json,sys; print(str(json.load(sys.stdin)["run_cycle"]).lower())' <<< "$result")" >> "$GITHUB_OUTPUT"
+          REPORT_DAY: ${{ inputs.report_day }}
+          EVDS_API_KEY: ${{ secrets.EVDS_API_KEY }}
+        run: python -m scripts.gold_closing --prepare ${{ github.event.schedule == '2 20 * * 1-5' && '--primary' || '' }} >> "$GITHUB_OUTPUT"
       - name: Kapanmis altin barini tamamla
         id: refresh
         if: steps.closing.outcome == 'skipped' || steps.closing.outputs.run_cycle == 'true'
@@ -62,6 +65,10 @@ jobs:
         run: |
           python -m advisor cycle
           echo "skipped=$(python -c 'import json; print(str(json.load(open("data/advisor/run_status.json")).get("skipped", False)).lower())')" >> "$GITHUB_OUTPUT"
+      - name: Kapanış görünümünü sakla
+        id: capture
+        if: steps.cycle.outcome == 'success' && steps.cycle.outputs.skipped != 'true'
+        run: python -m scripts.gold_closing --capture >> "$GITHUB_OUTPUT"
       - name: Arşivi koru
         if: always()
         run: |
@@ -79,11 +86,18 @@ jobs:
             bash ops/push_retry.sh
           fi
       - name: Kisa Telegram ozeti
-        if: always() && steps.persist.outcome == 'success' && steps.cycle.outcome == 'success' && steps.cycle.outputs.skipped != 'true'
+        if: always() && steps.persist.outcome == 'success' && steps.cycle.outcome == 'success' && steps.cycle.outputs.skipped != 'true' && steps.capture.outcome == 'success' && steps.capture.outputs.report_day == ''
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
         run: python -m advisor notify
+      - name: Mühürlü kapanışı teslim et
+        if: always() && steps.persist.outcome == 'success' && (steps.closing.outputs.report_day != '' || steps.capture.outputs.report_day != '')
+        env:
+          REPORT_DAY: ${{ steps.closing.outputs.report_day || steps.capture.outputs.report_day }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: python -m scripts.gold_closing --deliver
       - name: Bildirim makbuzunu kaydet
         if: always() && steps.persist.outcome == 'success'
         run: |

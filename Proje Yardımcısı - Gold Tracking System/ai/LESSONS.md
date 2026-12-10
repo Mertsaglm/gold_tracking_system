@@ -11,6 +11,13 @@
 
 ---
 
+## L-034 — 2026-12-10 — Geciken kapanış aynı seansın kanıtını gerektirir
+
+Bir fiyatlı iş kapanış penceresini aşarsa, sonraki güne ait kotasyonla
+önceki seansın açığı kapatılamaz. Gecikmiş teslimde rapor seansını sabitle.
+Tam makbuzu ancak aynı güne ait kaynak kapanışı, mühürlü değerleme ve
+bildirim servisinin teslim kimliği bulunduğunda kaydet.
+
 ## L-033 — 2026-11-26 — Kod özeti ayar değişikliğini yakalamaz
 
 Tekrarlanabilir deneylerde davranışı belirleyen ayarları sonuçtan önce

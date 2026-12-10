@@ -11,6 +11,13 @@ Güncel oturum devri ve doğrulama kesiti [STATE](STATE.md) dosyasındadır.
 
 ---
 
+## L-034 — 2026-12-10 — Geciken kapanış aynı seansın kanıtını gerektirir
+
+9 Aralık işi 23.55'te başlayınca 23.30 değerleme penceresi kaçtı. Ertesi
+sabah gelen ons ve teorik gram SQL'i, seansa ait banka GRAM kotasyonunun
+yerine geçmez. Gece ve sabah aynı tarihli mühür, SQL ve API mesaj kimliği
+birleştiğinde tam teslim yaz. [Koşu](https://github.com/Mertsaglm/gold_tracking_system/actions/runs/48402994107/job/148657513339)
+
 ## L-033 — 2026-11-26 — Kod özeti ayar değişikliğini yakalamaz
 
 Açılmış deneyin risk ayarı değişince 25 Kasım sürümü yeni çevrimi kabul

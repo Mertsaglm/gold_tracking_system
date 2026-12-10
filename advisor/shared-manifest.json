@@ -23,7 +23,7 @@
     "ledger.py": "7fd1a60ba4e6c65ea4921c4614f524aea189477e036783b4e21b3d494da41fbc",
     "marketdata.py": "78e995c5ef8890d70747cc5fd2b262b6aa0ff44c33efc74701de007e9c23b50b",
     "news.py": "547725115fbfd95d6a1e483385eb49801479022022857ee8055ecce82bd97798",
-    "notifications.py": "e0a1636b5c931ca20cdc9c1c2b7d47685e4a71c5d631fca6d57a837243d74e72",
+    "notifications.py": "d1821b523584c044e6282454d2ff343c14db43dbde68f53f71a5467f49935e0f",
     "observations.py": "362f96d5dec34eeadcd36412dad9e00ff78522ba5be680336e4beb0df5a7173e",
     "outcomes.py": "0e764e3ec6d50731aa5700930a33622eaeda47ee8cfda71e882e507f0d0c18ae",
     "policy.py": "f973ba437b5378bd416c9e1458faf44b3c0be01f401cb1fbe7d72e4a8b4d74eb",

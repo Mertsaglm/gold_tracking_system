@@ -5,7 +5,7 @@ from pathlib import Path
 
 import pytest
 
-from src import advisor_refresh, db, dbdump, history, util
+from src import advisor_refresh, calc, db, dbdump, history, util
 
 
 NOW = datetime(2026, 9, 23, 7, tzinfo=timezone.utc)
@@ -26,7 +26,7 @@ def seed(tmp_path):
     con.executemany('INSERT INTO evds_daily(date,series_code,value) VALUES(?,?,?)',
                     [('2026-09-21', code, 48.7), ('2026-09-22', code, 48.8)])
     con.execute("INSERT INTO history_daily(date,ons_usd,usdtry,gram_teorik,ons_source) "
-                "VALUES('2026-09-21',4000,48.7,6270,'GC=F')")
+                "VALUES('2026-09-21',4000,48.7,?,'GC=F')", (calc.theoretical_gram(4000, 48.7),))
     con.commit(); con.close()
     dbdump.dump(cfg, str(root / 'data/altin.sql'))
     return root

@@ -1,0 +1,68 @@
+name: Bağımsız sanal deney
+
+on:
+  schedule:
+    # 07:42 İstanbul, önceki tamamlanmış takvim günü.
+    - cron: '42 4 * * 2-6'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: independent-paper-trial
+  cancel-in-progress: false
+
+jobs:
+  observe:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      TRIAL_DIR: data/research/gold-contribution-timing-spread-v1
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: main
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /advisor/
+            /scripts/independent_gold_trial.py
+            /requirements-runtime.txt
+            /*.yaml
+            /data/advisor/events.jsonl
+            /data/advisor/accounts/*/events.jsonl
+            /data/research/gold-contribution-timing-spread-v1/
+            /ops/push_retry.sh
+      - name: İleri deney onayını denetle
+        id: approval
+        run: |
+          if git cat-file -e "HEAD:$TRIAL_DIR/activation.json"; then
+            echo 'active=true' >> "$GITHUB_OUTPUT"
+          else
+            echo 'İleri deney için onay kaydı bekleniyor.' >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - if: steps.approval.outputs.active == 'true'
+        uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+          cache: pip
+      - if: steps.approval.outputs.active == 'true'
+        name: Mühürlü gözlemleri işle ve güncel karşılaştırmayı sakla
+        shell: bash
+        run: |
+          pip install --quiet -r requirements-runtime.txt
+          end="$(TZ=Europe/Istanbul date --date=yesterday +%F)"
+          python -m scripts.independent_gold_trial --approved-run --end "$end" | tee "$RUNNER_TEMP/independent-trial.json"
+          jq . "$RUNNER_TEMP/independent-trial.json" > "$TRIAL_DIR/latest.json"
+          cat "$TRIAL_DIR/latest.json" >> "$GITHUB_STEP_SUMMARY"
+          git config user.name 'birikim-advisor'
+          git config user.email 'actions@github.com'
+          git add "$TRIAL_DIR/latest.json"
+          if test -f "$TRIAL_DIR/events.jsonl"; then
+            git add "$TRIAL_DIR/events.jsonl"
+          fi
+          if ! git diff --cached --quiet; then
+            git commit -m 'research: bağımsız sanal deney gözlemi'
+            bash ops/push_retry.sh
+          fi
